@@ -20,10 +20,6 @@ export interface UserToken {
 	jti?: string;
 }
 
-export interface LikedMon {
-	pokemon_id: number;
-}
-
 export const meta = {
 	title: "PokeLore",
 	description: "A fan made Pokedex",

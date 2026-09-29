@@ -4,11 +4,9 @@ import Link from "next/link";
 import { Pokemon } from "pokenode-ts";
 import React from "react";
 import { BiGitCompare } from "react-icons/bi";
-import { FaPlus, FaTrashCan } from "react-icons/fa6";
 
-import useLikedMons from "@/lib/pokemon/hooks/useLikedMons";
 import useCompare from "@/lib/pokemon/hooks/useCompare";
-import { UserInfo } from "@/interfaces/user";
+import FavoriteButton from "@/app/pokemon/_components/FavoriteButton";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelSprite from "@/app/_components/ui/pixel/PixelSprite";
 import TypeBadge from "@/app/_components/TypeBadge";
@@ -16,34 +14,27 @@ import { PokemonTypeName } from "@/types/pokemon/domain";
 
 export default function PokemonCard({
   pokemon,
-  userInfo,
   koName,
+  favorite,
 }: {
   pokemon: Pokemon;
-  userInfo: UserInfo;
   koName?: string;
+  // Absent while favorites are unavailable: the heart is hidden.
+  favorite?: { on: boolean; busy: boolean; onToggle: () => void };
 }): React.JSX.Element {
-  const { likedMons, toggle } = useLikedMons(userInfo);
   const { isComparing, toggleCompare } = useCompare();
-  const liked = likedMons.includes(pokemon.id);
   const comparing = isComparing(pokemon);
 
   return (
     <PixelCard className="flex h-fit w-full flex-col items-center justify-center px-3 py-2">
       <div className="mb-1 flex w-full flex-row justify-between">
-        {Boolean(userInfo?.userId) && (
-          <button
-            type="button"
-            aria-label={liked ? "좋아요 취소" : "좋아요 추가"}
-            onClick={() => toggle(pokemon.id)}
-            className="group -m-1 p-1"
-          >
-            {liked ? (
-              <FaTrashCan aria-hidden className="h-5 w-5 text-red-500 transition-transform duration-300 ease-in-out group-hover:scale-125" />
-            ) : (
-              <FaPlus aria-hidden className="h-5 w-5 text-green-600 transition-transform duration-300 ease-in-out group-hover:scale-125" />
-            )}
-          </button>
+        {favorite && (
+          <FavoriteButton
+            on={favorite.on}
+            busy={favorite.busy}
+            name={koName ?? pokemon.name}
+            onToggle={favorite.onToggle}
+          />
         )}
         <button
           type="button"
