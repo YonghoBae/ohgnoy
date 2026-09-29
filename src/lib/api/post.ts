@@ -27,7 +27,7 @@ export type LikeStatus = { count: number; liked: boolean };
 
 // Comments and likes come wrapped as { code: 2000, message, data }; errors are
 // the bare PostError (4041 missing post, 4003 bad comment, 4011 login).
-type Wrapped<T> = { code: number; message: string; data: T };
+export type Wrapped<T> = { code: number; message: string; data: T };
 
 // Spring's own errors (no handler, auth, bad multipart) have no code, only
 // { status, error } — or an empty body, which apiClient turns into { status }.
@@ -42,7 +42,7 @@ export class ApiError extends Error {
   }
 }
 
-const unwrap = <T>(res: Wrapped<T> | PostError | SpringError): T => {
+export const unwrap = <T>(res: Wrapped<T> | PostError | SpringError): T => {
   if (res.code === 2000 && 'data' in res) return res.data;
   throw new ApiError(
     res.code ?? (res as SpringError).status ?? 0,
