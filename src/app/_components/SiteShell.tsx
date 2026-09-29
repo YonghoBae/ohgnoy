@@ -57,9 +57,12 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   // Only matters at <=640px; CSS keeps the panel always shown on wider screens.
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // Re-read on navigation: login and logout both end in a route change.
+  const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
+    setLoggedIn(!!localStorage.getItem("token"));
   }, [pathname]);
 
   return (
@@ -200,7 +203,12 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                   <MdEmail size={16} aria-hidden="true" />
                 </PixelIconBox>
               </a>
-              <Link href="/auth/login" aria-label="로그인" className="group">
+              <Link
+                href={loggedIn ? "/me" : "/auth/login"}
+                aria-label={loggedIn ? "마이페이지" : "로그인"}
+                aria-current={pathname === "/me" ? "page" : undefined}
+                className="group"
+              >
                 <PixelIconBox className="group-focus-visible:bg-[var(--px-active)] group-focus-visible:text-[var(--px-text)]">
                   <FaRegUser size={14} aria-hidden="true" />
                 </PixelIconBox>
