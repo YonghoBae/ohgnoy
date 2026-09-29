@@ -32,7 +32,7 @@ with an actual screenshot of the running page. Formatting follows `.prettierrc`
 
 ## Backend / environment
 
-The backend base URL is **hardcoded** as `Ohgnoy_BackendAPI = "http://localhost:8080"`
+The backend base URL is **hardcoded** as `Ohgnoy_BackendAPI = "http://localhost:8087"` (the backend's `server.port`)
 in `src/lib/constants.ts`, not read from the environment — the `.env.local` /
 `Ohgnoy_BackendAPI` env var in README.md is stale. Change it there if you need to
 point at a deployed backend. All backend calls should go through `apiClient`
