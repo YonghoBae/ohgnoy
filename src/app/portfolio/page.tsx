@@ -31,8 +31,14 @@ import {
   EMAIL,
   SOCIAL_LINKS,
   SKILLS,
+  SKILL_LEVELS,
+  SKILLS_FOOTNOTE,
   EDUCATION,
+  CERTIFICATIONS,
+  PROFILE,
 } from './data';
+
+const stars = (level: number) => '★'.repeat(level) + '☆'.repeat(5 - level);
 
 // --- 애니메이션 설정 ---
 
@@ -248,23 +254,6 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
           {project.description}
         </p>
 
-        {project.relatedLinks?.length ? (
-          <div className="mb-3 flex flex-wrap gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-            {project.relatedLinks.map((resource) => (
-              <a
-                key={resource.link}
-                href={resource.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-2.5 py-1 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-600"
-              >
-                {resource.label}
-                <ArrowUpRight aria-hidden className="h-3 w-3" />
-              </a>
-            ))}
-          </div>
-        ) : null}
-
         {hasStarDetails && (
           <div className="mt-6 border-t border-dashed border-zinc-200 pt-6 dark:border-zinc-800">
             <div className="mb-4 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
@@ -332,7 +321,7 @@ function Personal() {
             className="text-zinc-500 dark:text-zinc-400"
             delay={0.5}
           >
-            Backend · Agent & Infrastructure Developer
+            {PROFILE.role}
           </TextEffect>
         </div>
       </header>
@@ -340,9 +329,8 @@ function Personal() {
       {/* --- 자기소개 --- */}
       <motion.section variants={VARIANTS_SECTION} transition={TRANSITION_SECTION} className="print-break-avoid">
         <p className="leading-relaxed text-zinc-600 dark:text-zinc-300">
-            <span className='font-medium text-zinc-900 dark:text-zinc-100'>안정적인 백엔드 위에 의미 있는 인터랙션</span>을 설계합니다.
-            서버 아키텍처와 AI 에이전트 파이프라인 설계를 주력으로 하며, 
-            인프라부터 사용자 경험까지 서비스의 전 과정을 주도적으로 연결합니다.
+            <span className='font-medium text-zinc-900 dark:text-zinc-100'>{PROFILE.lead}</span>{' '}
+            {PROFILE.summary}
         </p>
       </motion.section>
 
@@ -404,22 +392,34 @@ function Personal() {
             <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
               Skills Snapshot
             </div>
+            <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
+              {Object.entries(SKILL_LEVELS)
+                .sort(([a], [b]) => Number(b) - Number(a))
+                .map(([level, text]) => `${stars(Number(level))} ${text}`)
+                .join(' · ')}
+            </p>
             <div className="space-y-4 print:space-y-2">
               {SKILLS.map((group) => (
                 <div key={group.category} className="space-y-1">
                   <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {group.category}
                   </div>
-                  <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    {group.skills.join(', ')}
-                  </p>
-                  {group.note && (
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                      {group.note}
-                    </p>
-                  )}
+                  <ul className="grid gap-x-6 gap-y-0.5 text-sm text-zinc-500 dark:text-zinc-400 sm:grid-cols-2">
+                    {group.skills.map((skill) => (
+                      <li key={skill.name} className="flex justify-between gap-2">
+                        <span>{skill.name}</span>
+                        <span
+                          className="shrink-0 tracking-wider text-zinc-600 dark:text-zinc-300"
+                          aria-label={`${skill.level}점 / 5점`}
+                        >
+                          {stars(skill.level)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{SKILLS_FOOTNOTE}</p>
             </div>
           </div>
         </div>
@@ -435,6 +435,20 @@ function Personal() {
                 <p className="text-xs text-zinc-500">{edu.major}</p>
               </div>
               <span className="text-xs text-zinc-400 font-mono">{edu.period}</span>
+            </div>
+          ))}
+      </motion.section>
+
+      {/* --- 자격증 --- */}
+      <motion.section variants={VARIANTS_SECTION} transition={TRANSITION_SECTION} className="print-break-avoid">
+        <h2 className="mb-4 font-medium text-zinc-900 dark:text-zinc-100 print:mb-2">Certifications</h2>
+          {CERTIFICATIONS.map((cert) => (
+            <div key={cert.name} className="flex items-center justify-between py-2">
+              <div>
+                <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{cert.name}</h3>
+                <p className="text-xs text-zinc-500">{cert.issuer}</p>
+              </div>
+              <span className="text-xs text-zinc-400 font-mono">{cert.date}</span>
             </div>
           ))}
       </motion.section>
@@ -476,6 +490,12 @@ function Personal() {
               {link.label}
             </MagneticSocialLink>
           ))}
+          <a
+            href={`mailto:${EMAIL}`}
+            className="text-sm text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-zinc-100"
+          >
+            {EMAIL}
+          </a>
         </div>
       </motion.section>
     </motion.div>
