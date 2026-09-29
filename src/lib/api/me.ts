@@ -36,7 +36,9 @@ export const meApi = {
       .then(unwrap),
 
   posts: (token: string) =>
-    apiClient.get<Wrapped<PostResponse[]>>('/users/me/posts', { token }).then(unwrap),
+    apiClient
+      .get<Wrapped<PostResponse[]>>('/users/me/posts', { token })
+      .then(unwrap),
 
   comments: (token: string) =>
     apiClient
