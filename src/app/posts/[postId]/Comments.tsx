@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import DateFormatter from '@/app/_components/date-formatter';
-import { ApiError, postApi, type CommentResponse } from '@/lib/api/post';
+import {
+  ApiError,
+  needsLogin,
+  postApi,
+  type CommentResponse,
+} from '@/lib/api/post';
 
 const MAX_LENGTH = 1000; // backend rejects longer with 4003
 
@@ -36,7 +41,9 @@ const Comments = ({ postId }: { postId: string }) => {
       setSubmitError(
         err instanceof ApiError && err.code === 4003
           ? `댓글은 1자 이상 ${MAX_LENGTH}자 이하로 써 주세요.`
-          : '댓글을 등록하지 못했습니다. 잠시 후 다시 시도해주세요.',
+          : needsLogin(err)
+            ? '로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.'
+            : '댓글을 등록하지 못했습니다. 잠시 후 다시 시도해주세요.',
       );
     } finally {
       setBusy(false);

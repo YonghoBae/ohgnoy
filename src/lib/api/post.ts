@@ -42,8 +42,14 @@ export class ApiError extends Error {
 
 const unwrap = <T>(res: Wrapped<T> | PostError): T => {
   if (res.code === 2000 && 'data' in res) return res.data;
-  throw new ApiError(res.code, res.message);
+  // Spring Security's own 401/403 (missing or expired token) has no code,
+  // only Spring's default { status, error } body.
+  throw new ApiError(res.code ?? (res as { status?: number }).status, res.message);
 };
+
+// The token is missing, expired or rejected: only logging in again helps.
+export const needsLogin = (err: unknown) =>
+  err instanceof ApiError && [4011, 401, 403].includes(err.code);
 
 export const postApi = {
   create: (formData: FormData, token: string) =>

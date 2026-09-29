@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { postApi, type LikeStatus } from '@/lib/api/post';
+import { needsLogin, postApi, type LikeStatus } from '@/lib/api/post';
 
 const LikeButton = ({ postId }: { postId: string }) => {
   const router = useRouter();
@@ -27,8 +27,12 @@ const LikeButton = ({ postId }: { postId: string }) => {
     setError('');
     try {
       setStatus(await postApi.toggleLike(postId, token));
-    } catch {
-      setError('좋아요를 처리하지 못했습니다. 잠시 후 다시 시도해주세요.');
+    } catch (err) {
+      setError(
+        needsLogin(err)
+          ? '로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.'
+          : '좋아요를 처리하지 못했습니다. 잠시 후 다시 시도해주세요.',
+      );
     } finally {
       setBusy(false);
     }
