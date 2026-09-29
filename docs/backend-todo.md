@@ -63,7 +63,8 @@
     4041로 막는다. 권한은 `PostService.modifyPost`의 작성자 비교를 재사용.
   - 댓글: `Like.comment` FK 때문에 그 댓글의 Like를 먼저 지운다. 새 코드 `COMMENT_NOT_FOUND`,
     `COMMENT_FORBIDDEN`.
-  - 응답은 `{code: 2000}`. 엔드포인트 모양을 정하면 알려 주기 — 프론트 버튼을 붙인다.
+  - 응답은 `{code: 2000}`. → 엔드포인트 모양은 `docs/api/posts-extras.md`에 정했고 프론트 버튼은
+    이미 붙어 있다(조회수·태그 스펙도 같은 파일).
 - [ ] **JWT** — `config/JwtUtil.java`: 32바이트 미만 시크릿은 첫 발급 때에야 터진다 →
   `@PostConstruct`에서 길이 검증. `:51` null 체크는 죽은 코드. 만료 1시간, refresh 없음.
 - [ ] **CORS** — 안 쓰는 origin(5173, 8080) 정리, Vercel 프리뷰 도메인은 허용 안 됨. WebSocket은
