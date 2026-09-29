@@ -10,7 +10,7 @@ import PixelCard from '@/app/_components/ui/pixel/PixelCard';
 import { meApi, type MyComment, type MyProfile } from '@/lib/api/me';
 import { ApiError, needsLogin, type PostResponse } from '@/lib/api/post';
 import { userApi } from '@/lib/api/user';
-import { inputClass } from '@/lib/utils';
+import { cn, inputClass } from '@/lib/utils';
 
 // Spec: docs/api/favorites-mypage.md. Until the backend ships /users/me the
 // page falls back to /users/token (nickname + email) and hides editing.
@@ -308,7 +308,7 @@ function ProfileForm({
       <label className="flex flex-col gap-1 text-sm">
         닉네임
         <input
-          className={inputClass}
+          className={cn(inputClass, 'rounded-none px-2')}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           required
@@ -319,7 +319,7 @@ function ProfileForm({
       <label className="flex flex-col gap-1 text-sm">
         소개
         <textarea
-          className={inputClass}
+          className={cn(inputClass, 'rounded-none px-2')}
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           maxLength={SUMMARY_MAX}
