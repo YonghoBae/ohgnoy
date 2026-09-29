@@ -48,9 +48,7 @@ point at a deployed backend. All backend calls should go through `apiClient`
   (`src/lib/socket.ts`).
 - **Zustand is used for exactly one store** (`_components/compareMons.tsx`).
   Everything else is local `useState` or server data.
-- **`/posts` and `/studys` render Next.js blog-starter Lorem Ipsum** from
-  `_posts/`. Do not wire new features to `getAllPosts()` — see
-  `docs/known-issues.md`.
+- **Study notes live in the external Obsidian garden (`DIGITAL_GARDEN_URL`); `/posts` is 게시글 from the backend via `postApi`** (`/studys` and `_posts/` are gone).
 
 ## Layout shell
 

@@ -2,11 +2,15 @@
 
 Things discovered while working on this codebase that are real but out of scope for whatever task surfaced them. Check this file before assuming a data source or file is production-ready.
 
-## `/posts` and `/studys` both render Next.js blog-starter demo content, not real posts
+## `/posts/[postId]` has no comments or likes UI yet
 
-`src/lib/api.ts` (`getAllPosts()`, `getPostBySlug()`) reads markdown files from `_posts/`. Those files (`hello-world.md`, `dynamic-routing.md`, `preview.md`, `test.md`) are leftover **Next.js blog-starter template demo content** — Lorem Ipsum excerpts, a fake author ("Tim Neutkens"), not the site owner's real content. This isn't an orphaned/unused function — it's actively imported by four pages: `src/app/posts/[slug]/page.tsx`, `src/app/studys/list/page.tsx`, and `src/app/studys/[slug]/page.tsx` (the last two both use it despite `/studys` being conceptually a separate "study notes" section from `/posts` — they currently show the same demo data).
-
-**Do not** wire any new feature (a homepage "recent posts" panel, a search index, anything) to `getAllPosts()`/`_posts/` without first checking whether this has been fixed — as of this writing it hasn't. A real fix means either replacing `_posts/*.md` with real content, or pointing `/studys` at a different real source (the external Obsidian digital garden linked via `DIGITAL_GARDEN_URL`, or a backend API — `/studys/create` exists as a route, implying a real backend was intended for studys specifically).
+The backend has `GET/POST /posts/{postId}/comments` and `POST /posts/{postId}/likes`,
+but nothing on the site renders them. `GET .../comments` is **not** public:
+`SecurityConfig` permits `GET /posts` and `/posts/*` only, which doesn't match the
+nested path, so a comment list needs a token (or a `/posts/*/comments` permitAll).
+`src/lib/api/like.ts` + `src/app/api/like/[postId]/route.ts` are unused, and their
+body type (`{ userId, pokemon_id }`) looks copied from Pokémon likes — check the
+backend DTO before wiring them.
 
 ## `/portfolio` (web) — what is still unsourced
 

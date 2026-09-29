@@ -1,0 +1,91 @@
+'use client';
+
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import DateFormatter from '@/app/_components/date-formatter';
+import { postApi, type PostResponse } from '@/lib/api/post';
+
+type State =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ok'; post: PostResponse };
+
+const PostDetail = () => {
+  const { postId } = useParams<{ postId: string }>();
+  const [state, setState] = useState<State>({ kind: 'loading' });
+
+  useEffect(() => {
+    postApi
+      .get(postId)
+      .then((res) => {
+        if ('postId' in res) {
+          setState({ kind: 'ok', post: res });
+          document.title = `${res.title} | Ohgnoy`;
+        } else {
+          setState({
+            kind: 'error',
+            message:
+              res.code === 4041
+                ? '게시글을 찾을 수 없습니다.'
+                : '게시글을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('게시글 조회 실패', err);
+        setState({
+          kind: 'error',
+          message:
+            '게시글을 불러오지 못했습니다. 서버에 연결할 수 없어요. 잠시 후 다시 시도해주세요.',
+        });
+      });
+  }, [postId]);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-6 py-12 text-text-base">
+      <Link
+        href="/posts"
+        className="text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
+      >
+        <span aria-hidden="true">←</span> 게시글 목록
+      </Link>
+
+      <div className="mt-8" aria-live="polite">
+        {state.kind === 'loading' && (
+          <p className="text-text-muted">불러오는 중…</p>
+        )}
+        {state.kind === 'error' && (
+          <p className="text-text-muted">{state.message}</p>
+        )}
+        {state.kind === 'ok' && (
+          <article>
+            <h1 className="text-3xl font-bold leading-tight">
+              {state.post.title}
+            </h1>
+            <p className="mt-2 text-sm text-text-muted">
+              {state.post.author.nickname}
+              {' · '}
+              <DateFormatter dateString={state.post.date} />
+            </p>
+            {state.post.coverImage && (
+              // eslint-disable-next-line @next/next/no-img-element -- backend host isn't in next.config images
+              <img
+                src={state.post.coverImage}
+                alt=""
+                className="mt-6 max-h-[28rem] w-full rounded-md bg-surface-2 object-cover"
+              />
+            )}
+            {state.post.excerpt && (
+              <p className="mt-6 whitespace-pre-wrap break-words leading-7">
+                {state.post.excerpt}
+              </p>
+            )}
+          </article>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default PostDetail;

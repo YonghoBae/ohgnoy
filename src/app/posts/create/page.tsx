@@ -92,11 +92,11 @@ const CreatePost = () => {
 
       if (result.postId != null) {
         setSubmitted(true);
-        router.push('/');
+        router.push(`/posts/${result.postId}`);
       } else if (result.status === 401 || result.status === 403) {
         setSubmitErr('로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.');
       } else if (result.status === 400) {
-        setSubmitErr('제목과 요약 내용을 확인해주세요.');
+        setSubmitErr('제목과 본문을 확인해주세요.');
       } else {
         setSubmitErr('게시글을 등록하지 못했습니다. 잠시 후 다시 시도하세요.');
       }
@@ -154,7 +154,7 @@ const CreatePost = () => {
                 htmlFor="excerpt"
                 className="block text-sm font-medium leading-6"
               >
-                내용 요약
+                본문
               </label>
               <div className="mt-2">
                 <textarea
@@ -164,15 +164,14 @@ const CreatePost = () => {
                   value={post.excerpt}
                   onChange={changePost}
                   required
-                  rows={6}
-                  maxLength={300}
+                  rows={14}
                   aria-invalid={excerptErr || undefined}
                   aria-describedby={excerptErr ? 'excerpt-error' : undefined}
                   className={inputClass}
                 />
                 {excerptErr && (
                   <div id="excerpt-error" className="mt-2">
-                    <FormAlert message="내용 요약을 입력해주세요." onClose={() => setExcerptErr(false)} />
+                    <FormAlert message="본문을 입력해주세요." onClose={() => setExcerptErr(false)} />
                   </div>
                 )}
               </div>

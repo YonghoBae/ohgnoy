@@ -67,10 +67,9 @@ npm run dev
 ├── /app             # Next.js 13+ App Router 기반 페이지
 │   ├── /api         # API 라우트
 │   ├── /_components # 공통 컴포넌트
-│   └── /posts       # 블로그 게시글 상세 페이지
+│   └── /posts       # 게시글 목록/상세/작성 (백엔드 API)
 ├── /interfaces      # TypeScript 타입 정의
 ├── /lib             # API 연동, 상수 등 라이브러리 파일
-└── /_posts          # 마크다운 블로그 게시글 원본 파일
 ```
 
 ## 🔗 배포
