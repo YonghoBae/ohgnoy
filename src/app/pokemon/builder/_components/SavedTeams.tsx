@@ -12,6 +12,7 @@ import { ApiError, needsLogin } from "@/lib/api/post";
 import { teamApi, type SavedTeam } from "@/lib/api/team";
 
 const NAME_MAX = 30;
+const ROW_BTN = "px-3 py-1 text-xs";
 const UNAVAILABLE =
   "계정 저장 기능을 지금 쓸 수 없어요. 팀은 이 브라우저에 계속 저장됩니다.";
 
@@ -189,7 +190,7 @@ export default function SavedTeams({
         </PixelButton>
       </div>
 
-      <div aria-live="polite" className="font-mono-pixel text-xs text-text-muted">
+      <div aria-live="polite" className="font-mono-pixel text-xs text-text-base">
         {notice && <p>{notice}</p>}
       </div>
 
@@ -215,10 +216,10 @@ export default function SavedTeams({
                 className="flex flex-col gap-2 border-t border-text-muted/30 pt-2 first:border-t-0 first:pt-0 sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-bold">
-                    {t.name}
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate text-sm font-bold">{t.name}</span>
                     {t.teamId === activeId && (
-                      <span className="ml-2 text-xs font-normal text-primary">편집 중</span>
+                      <span className="shrink-0 text-xs text-primary">편집 중</span>
                     )}
                   </span>
                   <span className="text-xs text-text-muted">
@@ -238,22 +239,22 @@ export default function SavedTeams({
                 {confirmingDelete === t.teamId ? (
                   <div className="flex items-center gap-2">
                     <span className="font-mono-pixel text-xs text-text-muted">지울까요?</span>
-                    <PixelButton variant="primary" disabled={busy} onClick={() => handleDelete(t)}>
+                    <PixelButton variant="primary" className={ROW_BTN} disabled={busy} onClick={() => handleDelete(t)}>
                       삭제
                     </PixelButton>
-                    <PixelButton variant="ghost" autoFocus onClick={() => setConfirmingDelete(null)}>
+                    <PixelButton variant="ghost" className={ROW_BTN} autoFocus onClick={() => setConfirmingDelete(null)}>
                       취소
                     </PixelButton>
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <PixelButton variant="primary" disabled={busy} onClick={() => handleLoad(t)}>
+                    <PixelButton variant="primary" className={ROW_BTN} disabled={busy} onClick={() => handleLoad(t)}>
                       불러오기
                     </PixelButton>
-                    <PixelButton variant="ghost" disabled={busy} onClick={() => openDialog({ mode: "rename", team: t })}>
-                      이름
+                    <PixelButton variant="ghost" className={ROW_BTN} disabled={busy} onClick={() => openDialog({ mode: "rename", team: t })}>
+                      이름 변경
                     </PixelButton>
-                    <PixelButton variant="ghost" disabled={busy} onClick={() => setConfirmingDelete(t.teamId)}>
+                    <PixelButton variant="ghost" className={ROW_BTN} disabled={busy} onClick={() => setConfirmingDelete(t.teamId)}>
                       삭제
                     </PixelButton>
                   </div>
