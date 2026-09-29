@@ -10,6 +10,7 @@ import TeamExport from "./TeamExport";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelSprite from "@/app/_components/ui/pixel/PixelSprite";
+import { DEFAULT_FORMAT, FORMATS } from "@/lib/battle/constants";
 
 export interface TeamMember {
   id: number;
@@ -107,6 +108,8 @@ function FilledSlot({
 export default function TeamBuilder({ allNames }: { allNames: string[] }) {
   const [team, setTeam] = useState<(TeamMember | null)[]>(Array(MAX_SLOTS).fill(null));
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
+  // 새로 고르는 포켓몬의 세트 포맷. 이미 넣은 팀원의 세트는 바꾸지 않는다.
+  const [format, setFormat] = useState(DEFAULT_FORMAT);
   const [showExport, setShowExport] = useState(false);
   const [restored, setRestored] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
@@ -221,6 +224,28 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* 세트 포맷: 공식 규칙 먼저, Smogon 등급은 뒤 그룹 */}
+      <label className="flex flex-col gap-1 text-xs">
+        <span className="font-mono-pixel font-bold text-text-muted">세트 포맷</span>
+        <select
+          value={format}
+          onChange={(e) => setFormat(e.target.value)}
+          className="rounded-none border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-600 dark:bg-neutral-700"
+        >
+          {FORMATS.filter((f) => f.group === "official").map((f) => (
+            <option key={f.id} value={f.id}>{f.label}</option>
+          ))}
+          <optgroup label="Smogon 등급전 (쇼다운)">
+            {FORMATS.filter((f) => f.group === "smogon").map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </optgroup>
+        </select>
+        <span className="text-text-muted">
+          {FORMATS.find((f) => f.id === format)?.desc} · 새로 추가하는 포켓몬에만 적용
+        </span>
+      </label>
+
       {/* 팀 슬롯 */}
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
         {team.map((member, i) =>
@@ -288,6 +313,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       {pickerSlot !== null && (
         <PokemonPicker
           allNames={allNames}
+          format={format}
           onSelect={handleSelect}
           onClose={() => setPickerSlot(null)}
         />
