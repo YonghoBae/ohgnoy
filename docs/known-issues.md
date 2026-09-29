@@ -2,18 +2,6 @@
 
 Things discovered while working on this codebase that are real but out of scope for whatever task surfaced them. Check this file before assuming a data source or file is production-ready.
 
-## `/portfolio` (web) — what is still unsourced
-
-`src/app/portfolio/data.ts` was brought in line with the deck (2026-09-29): the
-same four projects in STAR prose, ★ ratings, education, certifications, email.
-The two data files stay separate on purpose (deck is metric-tile-led, web is
-narrative) — when the deck's facts change, update both.
-
-Not yet reconciled: `WORK_EXPERIENCE` (the «Course Projects» cards — bootcamp
-capstone and the HTCondor course) and `BLOG_POSTS` are the old copy and have no
-counterpart in the deck. Claims like «5분 만에 … 완벽히 재현», «불일치 0건»
-have no source in `docs/portfolio-sources.md`; confirm or cut them.
-
 ## AJT 조회·검증 경로 도판 2장이 덱에 없다
 
 `llm-wiki/diagrams/query-path.html`(2110×1800)과 `verification-path.html`

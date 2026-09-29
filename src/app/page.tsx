@@ -33,7 +33,7 @@ const sections = [
   {
     title: "포트폴리오",
     description: "만들어온 것들과 기술 스택",
-    href: "/portfolio",
+    href: "/portfolio-pdf",
     external: false,
   },
 ];

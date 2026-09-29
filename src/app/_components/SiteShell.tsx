@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   { href: DIGITAL_GARDEN_URL, label: "학습 노트", icon: FaBook, external: true },
   { href: "/posts", label: "게시글", icon: FaBlog, matchPrefix: "/posts" },
-  { href: "/portfolio", label: "포트폴리오", icon: FaBriefcase, matchPrefix: "/portfolio" },
+  { href: "/portfolio-pdf", label: "포트폴리오", icon: FaBriefcase, matchPrefix: "/portfolio" },
   { href: "/chat/user", label: "채팅", icon: FaComments, matchPrefix: "/chat" },
 ];
 

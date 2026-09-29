@@ -37,7 +37,7 @@ src/
     posts/                 list (page.tsx), [postId], create — 게시글 from the backend,
                            fetched client-side via postApi; [postId]/ holds LikeButton +
                            Comments; layout.tsx only sets the title
-    portfolio/              portfolio/-pdf   self-contained pages that opt out of the
+    portfolio-pdf/, resume-pdf/  canonical deck + resume; self-contained pages that opt out of the
                            global header/footer/chat widget (see "Shell escape hatch" below)
     not-found.tsx, error.tsx  Korean 404 / error pages, rendered inside SiteShell
     page.tsx               home — the pixel Pokédex screen, see docs/design/pixel-pokedex-home.md
@@ -67,7 +67,7 @@ src/
 Two route groups keep their own standalone, full-bleed layouts instead of the sidebar shell:
 
 - `/auth/*` (login, regist, forgot) — opts out via `body:has(#auth-shell-root)` CSS rules in `globals.css`
-- `/portfolio` and `/portfolio-pdf` — opt out via `body:has(#portfolio-shell-root)` CSS rules in `globals.css`
+- `/portfolio-pdf` (and `/resume-pdf`) — opt out via `body:has(#portfolio-shell-root)` CSS rules in `globals.css`
   - `/portfolio-pdf` is a **print-first 16:9 slide deck**: fixed `338.7×190.5mm` `.deck-page`
     sections (PowerPoint's default widescreen size), `@page { size: 338.7mm 190.5mm; margin: 0 }`,
     one page per section, so the screen render is byte-for-byte the print render. That size is
@@ -140,10 +140,9 @@ Two route groups keep their own standalone, full-bleed layouts instead of the si
     `/portfolio-pdf` renders `ppt`; `/portfolio-pdf/a4` renders the same deck at `297×210mm` for
     printing on paper. Adding a size means one entry in `PAPER` plus a three-line route — do not
     hardcode mm anywhere else. A4 is narrower (1123px vs 1280px), so the width-bound diagrams lose
-    ~12% of their scale there: measured minimums are 8.9-10.2pt on A4 against 9.0-10.8pt on 16:9. Its content comes from `portfolio-pdf/data.tsx`, which mirrors the owner's Notion
-    portfolio and is a **separate copy** from the web page's `portfolio/data.ts` (different
-    shapes: the deck is metric-tile-led, the web page is narrative). Editing one does not update
-    the other. It also hides `.chat-widget-root` from its own `<style>` — the floating widget
+    ~12% of their scale there: measured minimums are 8.9-10.2pt on A4 against 9.0-10.8pt on 16:9. Its content comes from `portfolio-pdf/data.tsx`, **the canonical portfolio** — it was
+    first ported from Notion, which the owner has since abandoned (2026-09-29); the separate web
+    `/portfolio` page was deleted and the nav points here. It also hides `.chat-widget-root` from its own `<style>` — the floating widget
     otherwise prints onto page 1.
   - **Diagrams are embedded as HTML in an `<iframe>`, not as PNG.** A PNG of a diagram prints as
     raster pixels and its small labels break up; the HTML prints as vector text. `page.tsx` scales
