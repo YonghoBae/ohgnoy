@@ -4,14 +4,15 @@ import { ChangeEvent, useCallback, useEffect, useRef, useState, useTransition } 
 import { Pokemon } from "pokenode-ts";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import PokemonCard from "./PokemonCard";
 import GenerationFilter from "./GenerationFilter";
 import CompareTray from "./CompareTray";
 import useCompare from "@/lib/pokemon/hooks/useCompare";
 import usePokemonSearch from "@/lib/pokemon/hooks/usePokemonSearch";
-import { UserInfo } from "@/interfaces/user";
-import { userInfo } from "@/lib/user/token";
+import useFavorites from "@/lib/pokemon/hooks/useFavorites";
+import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 
 interface Props {
   pokemons: Pokemon[];
@@ -32,7 +33,8 @@ export default function PokemonGrid({
 }: Props) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
-  const [user, setUser] = useState<UserInfo>({ userId: 0, nickname: "", email: "" });
+  const favorites = useFavorites();
+  const [favOnly, setFavOnly] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const { searchResults, search, clearSearch } = usePokemonSearch(allNames);
@@ -69,12 +71,7 @@ export default function PokemonGrid({
   const names = { ...extraNames, ...koNames };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/auth/login");
-      return;
-    }
-    userInfo(token).then(setUser).catch(console.error);
+    if (!localStorage.getItem("token")) router.push("/auth/login");
   }, [router]);
 
   const runSearch = useCallback(
@@ -126,7 +123,12 @@ export default function PokemonGrid({
   };
 
   const isSearchActive = query.trim().length > 0;
-  const displayPokemons = isSearchActive ? Array.from(searchResults.values()) : pokemons;
+  const favReady = favorites.status === "ready";
+  const showFavOnly = favOnly && favReady;
+  const found = isSearchActive ? Array.from(searchResults.values()) : pokemons;
+  const displayPokemons = showFavOnly
+    ? found.filter((p) => favorites.ids.includes(p.id))
+    : found;
 
   // The tray is a sibling, not a child: backdrop-blur makes this div the
   // containing block for position: fixed descendants.
@@ -165,16 +167,55 @@ export default function PokemonGrid({
             </span>
           )}
         </div>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-text-muted sm:mx-auto sm:w-2/3">
+          {favReady ? (
+            <PixelButton
+              variant={favOnly ? "primary" : "ghost"}
+              aria-pressed={favOnly}
+              onClick={() => setFavOnly((v) => !v)}
+              className="px-3 py-1 text-xs"
+            >
+              ♥ 즐겨찾기만 ({favorites.ids.length})
+            </PixelButton>
+          ) : favorites.status === "loggedOut" || favorites.status === "expired" ? (
+            <Link href="/auth/login" className="underline hover:text-primary">
+              {favorites.status === "expired"
+                ? "로그인이 만료되었습니다. 다시 로그인하면 즐겨찾기를 쓸 수 있어요."
+                : "로그인하면 즐겨찾기를 쓸 수 있어요."}
+            </Link>
+          ) : favorites.status === "unavailable" ? (
+            <p>즐겨찾기 서버가 아직 준비되지 않아 ♥ 버튼을 숨겼습니다.</p>
+          ) : null}
+          {showFavOnly && <span>이 목록에 있는 즐겨찾기만 보여 줍니다.</span>}
+          {favorites.error && <p role="alert">{favorites.error}</p>}
+        </div>
       </div>
-      {isSearchActive && displayPokemons.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-text-muted">검색 결과가 없습니다.</p>
+      {displayPokemons.length === 0 && (isSearchActive || showFavOnly) ? (
+        <p className="px-4 py-8 text-center text-sm text-text-muted">
+          {showFavOnly
+            ? "이 목록에 즐겨찾기한 포켓몬이 없습니다."
+            : "검색 결과가 없습니다."}
+        </p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-4 py-4">
           {displayPokemons
             .slice()
             .sort((a, b) => a.id - b.id)
             .map((pokemon) => (
-              <PokemonCard key={pokemon.id} pokemon={pokemon} userInfo={user} koName={names[pokemon.id]} />
+              <PokemonCard
+                key={pokemon.id}
+                pokemon={pokemon}
+                koName={names[pokemon.id]}
+                favorite={
+                  favReady
+                    ? {
+                        on: favorites.ids.includes(pokemon.id),
+                        busy: favorites.pending.includes(pokemon.id),
+                        onToggle: () => void favorites.toggle(pokemon.id),
+                      }
+                    : undefined
+                }
+              />
             ))}
         </div>
       )}
