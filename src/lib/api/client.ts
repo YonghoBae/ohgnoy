@@ -34,7 +34,10 @@ async function request<T>(
           : undefined,
   });
 
-  return response.json();
+  // Spring's auth failures (403/401) come back with an empty body; give
+  // callers the same { status } shape Spring uses for its default errors.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : { status: response.status }) as T;
 }
 
 export const apiClient = {
