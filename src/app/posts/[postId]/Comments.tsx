@@ -7,18 +7,27 @@ import {
   ApiError,
   needsLogin,
   postApi,
+  writeErrorMessage,
   type CommentResponse,
 } from '@/lib/api/post';
 
 const MAX_LENGTH = 1000; // backend rejects longer with 4003
 
-const Comments = ({ postId }: { postId: string }) => {
+const Comments = ({
+  postId,
+  viewerId,
+}: {
+  postId: string;
+  viewerId: number | null;
+}) => {
   const [comments, setComments] = useState<CommentResponse[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [content, setContent] = useState('');
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     setToken(localStorage.getItem('token'));
@@ -50,6 +59,22 @@ const Comments = ({ postId }: { postId: string }) => {
     }
   };
 
+  const remove = async (commentId: number) => {
+    if (!token || !window.confirm('이 댓글을 삭제할까요?')) return;
+    setDeletingId(commentId);
+    setDeleteError('');
+    try {
+      await postApi.removeComment(postId, commentId, token);
+      setComments(
+        (prev) => prev?.filter((c) => c.commentId !== commentId) ?? null,
+      );
+    } catch (err) {
+      setDeleteError(writeErrorMessage(err, '삭제'));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <section aria-labelledby="comments-heading" className="mt-10">
       <h2 id="comments-heading" className="text-lg font-semibold">
@@ -58,6 +83,11 @@ const Comments = ({ postId }: { postId: string }) => {
 
       <div className="mt-4" aria-live="polite">
         {loadError && <p className="text-text-muted">{loadError}</p>}
+        {deleteError && (
+          <p className="mb-2 text-sm text-text-muted" role="alert">
+            {deleteError}
+          </p>
+        )}
         {!loadError && !comments && (
           <p className="text-text-muted">댓글을 불러오는 중…</p>
         )}
@@ -74,6 +104,20 @@ const Comments = ({ postId }: { postId: string }) => {
                   </span>
                   {' · '}
                   <DateFormatter dateString={c.regDate} />
+                  {viewerId != null && viewerId === c.author.userId && (
+                    <>
+                      {' · '}
+                      <button
+                        type="button"
+                        onClick={() => remove(c.commentId)}
+                        aria-label="내 댓글 삭제"
+                        disabled={deletingId === c.commentId}
+                        className="text-text-muted underline-offset-2 hover:text-red-500 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
+                      >
+                        {deletingId === c.commentId ? '삭제 중…' : '삭제'}
+                      </button>
+                    </>
+                  )}
                 </p>
                 <p className="mt-1 whitespace-pre-wrap break-words leading-7">
                   {c.content}

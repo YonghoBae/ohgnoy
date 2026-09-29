@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import DateFormatter from '@/app/_components/date-formatter';
-import { postApi, type PostResponse } from '@/lib/api/post';
+import { postApi, writeErrorMessage, type PostResponse } from '@/lib/api/post';
+import { userInfo } from '@/lib/user/token';
+import TagChips from '../TagChips';
 import Comments from './Comments';
 import LikeButton from './LikeButton';
 
@@ -14,8 +16,36 @@ type State =
   | { kind: 'ok'; post: PostResponse };
 
 const PostDetail = () => {
+  const router = useRouter();
   const { postId } = useParams<{ postId: string }>();
   const [state, setState] = useState<State>({ kind: 'loading' });
+  // Logged-in viewer's id; null for guests or an expired token.
+  const [viewerId, setViewerId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      userInfo(token)
+        .then((me) => setViewerId(me.userId))
+        .catch(() => setViewerId(null));
+    }
+  }, []);
+
+  const deletePost = async () => {
+    const token = localStorage.getItem('token');
+    if (!token || !window.confirm('이 게시글을 삭제할까요?')) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await postApi.remove(postId, token);
+      router.push('/posts');
+    } catch (err) {
+      setDeleteError(writeErrorMessage(err, '삭제'));
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     postApi
@@ -69,7 +99,32 @@ const PostDetail = () => {
               {state.post.author.nickname}
               {' · '}
               <DateFormatter dateString={state.post.date} />
+              {state.post.viewCnt != null && ` · 조회 ${state.post.viewCnt}`}
             </p>
+            <TagChips tags={state.post.tags} className="mt-3" />
+            {viewerId != null && viewerId === state.post.author.userId && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/posts/${postId}/edit`}
+                  className="rounded-md border border-border bg-surface-2 px-3 py-1 text-sm font-semibold transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  수정
+                </Link>
+                <button
+                  type="button"
+                  onClick={deletePost}
+                  disabled={deleting}
+                  className="rounded-md border border-border bg-surface-2 px-3 py-1 text-sm font-semibold transition-colors hover:border-red-500 hover:text-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+                >
+                  {deleting ? '삭제 중…' : '삭제'}
+                </button>
+                {deleteError && (
+                  <p className="text-sm text-text-muted" role="alert">
+                    {deleteError}
+                  </p>
+                )}
+              </div>
+            )}
             {state.post.coverImage && (
               // eslint-disable-next-line @next/next/no-img-element -- backend host isn't in next.config images
               <img
@@ -86,7 +141,7 @@ const PostDetail = () => {
             <div className="mt-8">
               <LikeButton postId={postId} />
             </div>
-            <Comments postId={postId} />
+            <Comments postId={postId} viewerId={viewerId} />
           </article>
         )}
       </div>
