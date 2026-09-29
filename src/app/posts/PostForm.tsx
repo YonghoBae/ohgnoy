@@ -88,6 +88,7 @@ const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
   };
 
   const changeTagDraft = (value: string) => {
+    setTagErr('');
     if (!value.includes(',')) return setTagDraft(value);
     const parts = value.split(',');
     const rest = parts.pop() ?? '';
