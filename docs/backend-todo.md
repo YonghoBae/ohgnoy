@@ -55,6 +55,10 @@
 - [ ] **운영 설정** — `resources/application.properties`: `ddl-auto=update`(제약 변경은 반영 안 됨,
   위 좋아요 인덱스도 수동 DDL 필요), `show-sql`/`format_sql` 켜짐, `open-in-view` 기본값 true.
   → 운영은 `validate` + 수동 SQL/Flyway, SQL 로그 끄기, `open-in-view=false`.
+- [ ] **팀 빌더 저장 팀 `/teams`(새 기능)** — 스펙과 구현 순서: `docs/api/builder-teams.md`.
+  프론트는 이미 붙어 있고 지금은 404라 "계정 저장 기능을 지금 쓸 수 없어요"만 뜬다.
+  에러 코드는 4005–4009, 4035–4039, 4045–4049를 팀용으로 예약했다 — 댓글 삭제·메일 제한 코드는
+  바로 다음 번호(4004, 4032, 4042)를 쓰면 겹치지 않는다.
 
 ## 낮음
 
