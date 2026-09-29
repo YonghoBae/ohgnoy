@@ -7,6 +7,8 @@ import TypeBadge from "@/app/_components/TypeBadge";
 import PokemonPicker from "./PokemonPicker";
 import TypeCoverage from "./TypeCoverage";
 import TeamExport from "./TeamExport";
+import SavedTeams from "./SavedTeams";
+import type { SavedTeam } from "@/lib/api/team";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelSprite from "@/app/_components/ui/pixel/PixelSprite";
@@ -43,6 +45,15 @@ function isValidTeamData(data: unknown): data is (TeamMember | null)[] {
       e.types.every((t) => typeof t === "string")
     );
   });
+}
+
+// 검증된 저장 데이터를 6칸 슬롯으로 (짧은 배열은 빈 칸으로 채운다)
+function toSlots(data: (TeamMember | null)[]): (TeamMember | null)[] {
+  const next = Array(MAX_SLOTS).fill(null) as (TeamMember | null)[];
+  data.forEach((entry, i) => {
+    if (entry) next[i] = { ...entry, set: entry.set ?? null };
+  });
+  return next;
 }
 
 function EmptySlot({ onClick }: { onClick: () => void }) {
@@ -113,7 +124,11 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
   const [showExport, setShowExport] = useState(false);
   const [restored, setRestored] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
-  const [undoTeam, setUndoTeam] = useState<(TeamMember | null)[] | null>(null);
+  const [undo, setUndo] = useState<{
+    team: (TeamMember | null)[];
+    format: string;
+    message: string;
+  } | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 마운트 시 저장된 팀 복원 (서버 렌더링은 항상 빈 팀)
@@ -122,13 +137,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (isValidTeamData(parsed)) {
-          const next = Array(MAX_SLOTS).fill(null) as (TeamMember | null)[];
-          parsed.forEach((entry, i) => {
-            if (entry) next[i] = { ...entry, set: entry.set ?? null };
-          });
-          setTeam(next);
-        }
+        if (isValidTeamData(parsed)) setTeam(toSlots(parsed));
       }
     } catch {
       // 손상된 데이터는 무시하고 빈 팀으로 시작
@@ -161,7 +170,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       clearTimeout(undoTimerRef.current);
       undoTimerRef.current = null;
     }
-    setUndoTeam(null);
+    setUndo(null);
     setConfirmingClear(false);
   };
 
@@ -195,15 +204,27 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
     });
   };
 
-  const handleClearConfirm = () => {
-    setUndoTeam(team);
-    setTeam(Array(MAX_SLOTS).fill(null));
+  // 팀 전체를 바꾸고(비우기, 저장된 팀 불러오기) 5초간 되돌리기를 띄운다.
+  const replaceTeam = (next: (TeamMember | null)[], nextFormat: string, message: string) => {
+    setUndo({ team, format, message });
+    setTeam(next);
+    setFormat(nextFormat);
     setConfirmingClear(false);
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     undoTimerRef.current = setTimeout(() => {
-      setUndoTeam(null);
+      setUndo(null);
       undoTimerRef.current = null;
     }, 5000);
+  };
+
+  const handleClearConfirm = () =>
+    replaceTeam(Array(MAX_SLOTS).fill(null), format, "팀을 비웠습니다.");
+
+  const handleLoadSaved = (saved: SavedTeam) => {
+    if (!isValidTeamData(saved.members)) return false;
+    const nextFormat = FORMATS.some((f) => f.id === saved.format) ? saved.format : format;
+    replaceTeam(toSlots(saved.members), nextFormat, `'${saved.name}' 팀을 불러왔습니다.`);
+    return true;
   };
 
   const handleUndo = () => {
@@ -211,8 +232,11 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       clearTimeout(undoTimerRef.current);
       undoTimerRef.current = null;
     }
-    if (undoTeam) setTeam(undoTeam);
-    setUndoTeam(null);
+    if (undo) {
+      setTeam(undo.team);
+      setFormat(undo.format);
+    }
+    setUndo(null);
   };
 
   const handleClearKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -297,17 +321,20 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
         </div>
       )}
 
-      {/* 팀 비움 알림 + 되돌리기 */}
+      {/* 팀 비움·불러오기 알림 + 되돌리기 */}
       <div aria-live="polite">
-        {undoTeam && (
+        {undo && (
           <div className="flex items-center gap-2 font-mono-pixel text-xs text-text-muted">
-            <span>팀을 비웠습니다.</span>
+            <span>{undo.message}</span>
             <PixelButton variant="ghost" onClick={handleUndo}>
               되돌리기
             </PixelButton>
           </div>
         )}
       </div>
+
+      {/* 계정에 저장한 팀 (로그인 시). localStorage는 계속 작업 중인 초안이다. */}
+      <SavedTeams team={team} format={format} onLoad={handleLoadSaved} />
 
       {/* 피커 모달 */}
       {pickerSlot !== null && (
