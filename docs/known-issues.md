@@ -2,16 +2,6 @@
 
 Things discovered while working on this codebase that are real but out of scope for whatever task surfaced them. Check this file before assuming a data source or file is production-ready.
 
-## `/posts/[postId]` has no comments or likes UI yet
-
-The backend has `GET/POST /posts/{postId}/comments` and `POST /posts/{postId}/likes`,
-but nothing on the site renders them. `GET .../comments` is **not** public:
-`SecurityConfig` permits `GET /posts` and `/posts/*` only, which doesn't match the
-nested path, so a comment list needs a token (or a `/posts/*/comments` permitAll).
-`src/lib/api/like.ts` + `src/app/api/like/[postId]/route.ts` are unused, and their
-body type (`{ userId, pokemon_id }`) looks copied from Pokémon likes — check the
-backend DTO before wiring them.
-
 ## `/portfolio` (web) — what is still unsourced
 
 `src/app/portfolio/data.ts` was brought in line with the deck (2026-09-29): the

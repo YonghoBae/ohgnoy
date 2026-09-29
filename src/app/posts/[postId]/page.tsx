@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import DateFormatter from '@/app/_components/date-formatter';
 import { postApi, type PostResponse } from '@/lib/api/post';
+import Comments from './Comments';
+import LikeButton from './LikeButton';
 
 type State =
   | { kind: 'loading' }
@@ -81,6 +83,10 @@ const PostDetail = () => {
                 {state.post.excerpt}
               </p>
             )}
+            <div className="mt-8">
+              <LikeButton postId={postId} />
+            </div>
+            <Comments postId={postId} />
           </article>
         )}
       </div>
