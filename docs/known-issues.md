@@ -14,10 +14,6 @@ capstone and the HTCondor course) and `BLOG_POSTS` are the old copy and have no
 counterpart in the deck. Claims like «5분 만에 … 완벽히 재현», «불일치 0건»
 have no source in `docs/portfolio-sources.md`; confirm or cut them.
 
-`EMAIL` in `src/lib/constants.ts` (`wolyong134@gmail.com`) is still different
-from the portfolio's `dyddyd134@naver.com`. It feeds the home page and the
-sidebar, not the portfolio, so it was left alone.
-
 ## AJT 조회·검증 경로 도판 2장이 덱에 없다
 
 `llm-wiki/diagrams/query-path.html`(2110×1800)과 `verification-path.html`
