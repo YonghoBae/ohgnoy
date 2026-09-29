@@ -1,25 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import DateFormatter from '@/app/_components/date-formatter';
 import { postApi, type PostResponse } from '@/lib/api/post';
+import TagChips from './TagChips';
 
 const PostList = () => {
+  const tag = useSearchParams().get('tag') ?? '';
   const [posts, setPosts] = useState<PostResponse[] | null>(null);
   const [error, setError] = useState(false);
   const [canWrite, setCanWrite] = useState(false);
 
   useEffect(() => {
     setCanWrite(!!localStorage.getItem('token'));
+    setPosts(null);
+    setError(false);
     postApi
-      .list()
+      .list(tag || undefined)
       .then(setPosts)
       .catch((err) => {
         console.error('게시글 목록 조회 실패', err);
         setError(true);
       });
-  }, []);
+  }, [tag]);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12 text-text-base">
@@ -35,6 +40,20 @@ const PostList = () => {
         )}
       </div>
 
+      {tag && (
+        <p className="mt-4 flex flex-wrap items-center gap-3 text-sm text-text-muted">
+          <span>
+            <span className="font-semibold text-text-base">#{tag}</span> 태그 글
+          </span>
+          <Link
+            href="/posts"
+            className="font-semibold text-primary transition-colors hover:text-primary-hover"
+          >
+            전체 보기
+          </Link>
+        </p>
+      )}
+
       <div className="mt-8" aria-live="polite">
         {error ? (
           <p className="text-text-muted">
@@ -44,14 +63,18 @@ const PostList = () => {
         ) : posts === null ? (
           <p className="text-text-muted">불러오는 중…</p>
         ) : posts.length === 0 ? (
-          <p className="text-text-muted">아직 게시글이 없습니다.</p>
+          <p className="text-text-muted">
+            {tag
+              ? '이 태그가 달린 게시글이 없습니다.'
+              : '아직 게시글이 없습니다.'}
+          </p>
         ) : (
           <ul className="divide-y divide-border">
             {posts.map((post) => (
-              <li key={post.postId}>
+              <li key={post.postId} className="py-5">
                 <Link
                   href={`/posts/${post.postId}`}
-                  className="group flex gap-4 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className="group flex gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {post.coverImage && (
                     // eslint-disable-next-line @next/next/no-img-element -- backend host isn't in next.config images
@@ -69,6 +92,7 @@ const PostList = () => {
                       {post.author.nickname}
                       {' · '}
                       <DateFormatter dateString={post.date} />
+                      {post.viewCnt != null && ` · 조회 ${post.viewCnt}`}
                     </p>
                     {post.excerpt && (
                       <p className="mt-2 line-clamp-2 text-sm text-text-muted">
@@ -77,6 +101,8 @@ const PostList = () => {
                     )}
                   </div>
                 </Link>
+                {/* Outside the post link: a link can't nest another link. */}
+                <TagChips tags={post.tags} className="mt-3" />
               </li>
             ))}
           </ul>
@@ -86,4 +112,11 @@ const PostList = () => {
   );
 };
 
-export default PostList;
+// useSearchParams needs a Suspense boundary for the static build.
+const PostsPage = () => (
+  <Suspense>
+    <PostList />
+  </Suspense>
+);
+
+export default PostsPage;
