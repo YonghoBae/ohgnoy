@@ -79,6 +79,11 @@
 - [ ] **배포 파일** — `.env.example`에 `EMAIL`, `PW`, `SPRING_DATASOURCE_*` 누락. `.dockerignore`에
   `application-secret.properties`, `application-db.properties`가 없어 생기면 jar에 들어간다.
 
+## 새 기능 (프론트 준비됨)
+
+- [ ] **포켓몬 즐겨찾기 · 마이페이지** — 엔드포인트 6개, 에러 코드 4060–4069 예약.
+  명세·DDL·구현 순서·테스트는 `docs/api/favorites-mypage.md`.
+
 ## 고칠 때 깨뜨리지 말 것
 
 - `POST /users`, `GET /posts`, `GET /posts/{id}`는 **감싸지 않은** DTO를 돌려주고 프론트가 그렇게
