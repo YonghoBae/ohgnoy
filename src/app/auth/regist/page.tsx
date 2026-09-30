@@ -15,7 +15,13 @@ type Field = 'nickname' | 'email' | 'auth_code' | 'password_confirm' | 'general'
 // verified or verification expired).
 type RegistResult = { code?: number; userId?: number; email?: string };
 
-const RESEND_COOLDOWN = 30;
+// Matches the server's per-email resend interval (EMAIL_RATE_LIMITED 4290).
+const RESEND_COOLDOWN = 60;
+const SEND_ERRORS: Record<number, string> = {
+  4290: '인증번호를 방금 보냈습니다. 잠시 후 다시 요청하세요.',
+  4000: '올바른 이메일 주소를 입력하세요.',
+  4090: '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 사용하세요.',
+};
 const disabledClass = 'disabled:cursor-not-allowed disabled:opacity-60';
 
 const Regist = () => {
@@ -93,7 +99,15 @@ const Regist = () => {
       // The email changed while this request was in flight: a stale
       // response must not touch state for the address the user sees now.
       if (emailRef.current !== sentEmail) return;
-      if (result.code !== 2000) throw new Error(result.message);
+      if (result.code !== 2000) {
+        const message = SEND_ERRORS[result.code];
+        if (!message) throw new Error(result.message);
+        setAuthStatus('idle');
+        setErrors((prev) => ({ ...prev, email: message }));
+        if (result.code === 4290) setCooldown(RESEND_COOLDOWN);
+        emailInput?.focus();
+        return;
+      }
       setCodeSent(true);
       setAuthStatus('sent');
       setCooldown(RESEND_COOLDOWN);
