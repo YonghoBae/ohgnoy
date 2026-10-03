@@ -116,7 +116,8 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
     label: '젤다 야숨',
     watch: {
       name: '젤다 야숨',
-      queries: ['젤다 야숨', '야생의 숨결'],
+      // 판매자가 쓰는 이름(넓은 검색 38건): 야생의 숨결 22, 야숨 13, 브레스 오브 더 와일드 6. 검색어에도 다 넣어야 수집된다.
+      queries: ['젤다 야숨', '야생의 숨결', '브레스 오브 더 와일드'],
       includeTerms: [
         '야숨|야생의 숨결|breath of the wild|botw|브레스 오브 더 와일드',
       ],
