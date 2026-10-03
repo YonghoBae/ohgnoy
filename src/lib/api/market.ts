@@ -57,6 +57,10 @@ export type MarketListing = {
   foundAt: string;
   // 가격을 내렸으면 처음 본 가격
   firstPrice: number | null;
+  // 본문 앞부분. null이면 아직 안 읽었다(알림 직전 후보만 읽는다).
+  bodyNote: string | null;
+  // 본문의 사기 의심 낱말(카톡·선입금…). 거르지 않고 표시만 한다.
+  warning: string | null;
 };
 
 export type MarketStatus = {

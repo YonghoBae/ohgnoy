@@ -559,6 +559,16 @@ export default function MarketPage() {
                         · {ago(l.foundAt)}
                       </span>
                     </p>
+                    {l.warning && (
+                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                        ⚠️ 사기 주의: {l.warning}
+                      </p>
+                    )}
+                    {l.bodyNote && (
+                      <p className="line-clamp-1 text-xs text-text-muted">
+                        본문: {l.bodyNote}
+                      </p>
+                    )}
                     {!l.matched && (
                       <p className="text-xs text-text-muted">
                         걸러짐: {l.rejectReason}
