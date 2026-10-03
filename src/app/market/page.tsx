@@ -14,7 +14,7 @@ import {
   type PollResult,
 } from '@/lib/api/market';
 import { cn, inputClass } from '@/lib/utils';
-import WatchForm from './WatchForm';
+import WatchForm, { PRESETS } from './WatchForm';
 
 // 중고 매물 알림. 사이트 주인 전용이고 권한은 서버(4070)가 지킨다.
 // 스펙: docs/superpowers/specs/2026-10-03-market-watch-design.md
@@ -177,6 +177,27 @@ export default function MarketPage() {
     }
   };
 
+  // 추천 조건 중 아직 없는 것(이름으로 비교)만 만들고 하나씩 첫 수집까지 한다
+  const missingPresets = PRESETS.filter(
+    (p) => !watches.some((w) => w.name === p.watch.name),
+  );
+  const addPresets = async () => {
+    if (!token) return;
+    for (const p of missingPresets) {
+      try {
+        const created = await marketApi.create(p.watch, token);
+        await loadWatches(token);
+        await poll(created);
+      } catch {
+        setNotice(`${p.label}: 추가하지 못했어요. 잠시 후 다시 시도해주세요.`);
+        return;
+      }
+    }
+    setNotice(
+      `추천 조건 ${missingPresets.length}개를 추가하고 첫 수집까지 마쳤어요.`,
+    );
+  };
+
   const testDiscord = async () => {
     if (!token) return;
     try {
@@ -240,9 +261,21 @@ export default function MarketPage() {
           </p>
         </div>
         {!editing && (
-          <PixelButton onClick={() => setEditing('new')} className={small}>
-            새 조건
-          </PixelButton>
+          <div className="flex flex-wrap gap-2">
+            {missingPresets.length > 0 && (
+              <PixelButton
+                variant="ghost"
+                onClick={addPresets}
+                disabled={polling !== null}
+                className={small}
+              >
+                추천 조건 추가 ({missingPresets.length}개)
+              </PixelButton>
+            )}
+            <PixelButton onClick={() => setEditing('new')} className={small}>
+              새 조건
+            </PixelButton>
+          </div>
         )}
       </div>
 
@@ -316,7 +349,9 @@ export default function MarketPage() {
       <Section title={`감시 조건 ${watches.length}개`}>
         {watches.length === 0 ? (
           <Muted>
-            아직 조건이 없어요. 「새 조건」에서 예시로 채워 시작해 보세요.
+            아직 조건이 없어요. 「추천 조건 추가」를 누르면{' '}
+            {PRESETS.map((p) => p.label).join(', ')} 조건을 한 번에 만들고 첫
+            수집까지 해요.
           </Muted>
         ) : (
           <ul className="divide-y divide-border">
