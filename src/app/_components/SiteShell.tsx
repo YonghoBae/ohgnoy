@@ -13,6 +13,7 @@ import {
   FaBriefcase,
   FaComments,
   FaRegUser,
+  FaBell,
 } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import { MdEmail } from "react-icons/md";
@@ -21,6 +22,7 @@ import PixelIconBox from "@/app/_components/ui/pixel/PixelIconBox";
 import { ThemeSwitcher } from "@/app/_components/theme-switcher";
 import EncounterLink from "@/app/_components/EncounterLink";
 import BootScreen from "@/app/_components/BootScreen";
+import { tokenEmail } from "@/lib/user/token";
 import styles from "./site-shell.module.css";
 
 const SIDEBAR_SPRITE_URL = "/pokemon/pikachu.png";
@@ -52,6 +54,11 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/chat/user", label: "채팅", icon: FaComments, matchPrefix: "/chat" },
 ];
 
+// Owner-only (the backend answers 4070 to anyone else), so hidden for visitors.
+const OWNER_ITEMS: NavItem[] = [
+  { href: "/market", label: "매물 알림", icon: FaBell, matchPrefix: "/market" },
+];
+
 export default function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // Only matters at <=640px; CSS keeps the panel always shown on wider screens.
@@ -59,10 +66,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Re-read on navigation: login and logout both end in a route change.
   const [loggedIn, setLoggedIn] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
-    setLoggedIn(!!localStorage.getItem("token"));
+    const token = localStorage.getItem("token");
+    setLoggedIn(!!token);
+    setIsOwner(tokenEmail(token)?.toLowerCase() === EMAIL.toLowerCase());
   }, [pathname]);
 
   return (
@@ -116,7 +126,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 if (link && link.pathname === pathname) setMenuOpen(false);
               }}
             >
-              {NAV_ITEMS.map((item) => {
+              {[...NAV_ITEMS, ...(isOwner ? OWNER_ITEMS : [])].map((item) => {
                 const Icon = item.icon;
                 const active = item.matchPrefix ? pathname.startsWith(item.matchPrefix) : false;
                 const inner = (
