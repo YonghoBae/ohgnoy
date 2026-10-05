@@ -27,6 +27,8 @@ export type MarketWatch = {
   dealThreshold: number | null;
   // 이보다 싸면 미끼·부품·다른 물건으로 본다(IQR 하한)
   dealFloor: number | null;
+  // 보통 가격대 위쪽(Q3). 화면 가격 막대의 끝.
+  priceQ3: number | null;
   priceSamples: number | null;
   // SOLD: 판매완료 실거래가 기준, LISTED: 판매중 호가 포함
   priceBasis: 'SOLD' | 'LISTED' | null;
@@ -55,12 +57,25 @@ export type MarketListing = {
   matched: boolean;
   rejectReason: string | null;
   foundAt: string;
+  // 사이트가 보여주는 올린 시각(끌올하면 바뀐다). 모르면 null이고 화면은 foundAt을 쓴다.
+  postedAt: string | null;
   // 가격을 내렸으면 처음 본 가격
   firstPrice: number | null;
   // 본문 앞부분. null이면 아직 안 읽었다(알림 직전 후보만 읽는다).
   bodyNote: string | null;
   // 본문의 사기 의심 낱말(카톡·선입금…). 거르지 않고 표시만 한다.
   warning: string | null;
+  // 사이트에 적힌 가격. price와 다르면 price는 본문에 적힌 노리는 게임 값이다.
+  listedPrice: number;
+  // 예약중(목록엔 보이지만 알리거나 지금 최저가로 보이지 않는다)
+  reserved: boolean;
+  // 주인이 숨김
+  hidden: boolean;
+  // 가장 싼 배송비. 0 무료배송·배송비 포함, null 모름
+  shippingFee: number | null;
+  // 택배 없이 직거래만, location은 그 동네
+  inPersonOnly: boolean;
+  location: string | null;
 };
 
 export type MarketStatus = {
@@ -122,15 +137,45 @@ export const marketApi = {
       })
       .then(unwrap),
 
-  // matched를 빼면 걸러진 것도 같이 온다. 최근순, 최대 300개.
-  listings: (token: string, watchId?: number, matched?: boolean) => {
-    const q = new URLSearchParams({ limit: '300' });
-    if (watchId !== undefined) q.set('watchId', String(watchId));
-    if (matched !== undefined) q.set('matched', String(matched));
+  // matched를 빼면 걸러진 것도 같이 온다. days면 최근 며칠 안에 올라온 것만, hidden이면 숨긴 것만.
+  // 판매완료·삭제는 빠지고 예약중은 온다. 올린 시각 최근순, 최대 1000개.
+  listings: (
+    token: string,
+    opts: {
+      watchId?: number;
+      matched?: boolean;
+      days?: number;
+      hidden?: boolean;
+    } = {},
+  ) => {
+    const q = new URLSearchParams({ limit: '1000' });
+    if (opts.hidden) q.set('hidden', 'true');
+    if (opts.watchId !== undefined) q.set('watchId', String(opts.watchId));
+    if (opts.matched !== undefined) q.set('matched', String(opts.matched));
+    if (opts.days !== undefined) q.set('days', String(opts.days));
     return apiClient
       .get<Wrapped<MarketListing[]>>(`/market/listings?${q}`, { token })
       .then(unwrap);
   },
+
+  // 최저가만 받는 조건들의 지금 최저가 범위(하한~기준) 매물. 조건당 싼 순 최대 20건. days면 최근 며칠 안에 올라온 것만.
+  deals: (token: string, days?: number) =>
+    apiClient
+      .get<Wrapped<MarketListing[]>>(
+        `/market/deals${days !== undefined ? `?days=${days}` : ''}`,
+        { token },
+      )
+      .then(unwrap),
+
+  // 숨기기(관심 없음)·되돌리기. 숨긴 매물은 목록·지금 최저가·알림에서 빠진다.
+  setHidden: (listingId: number, hidden: boolean, token: string) =>
+    apiClient
+      .put<Wrapped<MarketListing>>(
+        `/market/listings/${listingId}/hidden`,
+        { hidden },
+        { token },
+      )
+      .then(unwrap),
 
   testDiscord: (token: string) =>
     apiClient

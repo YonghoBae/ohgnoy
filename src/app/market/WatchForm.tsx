@@ -67,6 +67,9 @@ const GOODS = [
   '본체',
   '에디션',
 ];
+// 가품·주문제작 칩. 모든 추천 조건에 넣는다(실측: 레츠고에서 「포켓몬스터 레츠고 ~ 레전드ZA 주문제작」 100원이
+// 맞는 매물로 잡혔다). 2026-10-04 저장된 매물 제목 300건에 대 봤을 때 진짜 매물에 걸린 것은 없었다.
+const FAKE = ['주문제작', '가품', '복제', '레플리카', 'r4', '중국판', '커스텀'];
 // 일판·북미판은 값이 달라(화이트2 일판 4~5만 원, 한글판 7~8만 원) 계속 최저가로 잡힌다
 const REGION = ['일판', '일본판', '북미판', '북미', '영판', '영문판'];
 const deal = { minPrice: null, maxPrice: null, active: true, dealOnly: true };
@@ -121,6 +124,7 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
         '교환',
         '예약',
         '결제창',
+        ...FAKE,
       ],
       ...deal,
     },
@@ -131,8 +135,9 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
       name: '젤다 야숨',
       // 판매자가 쓰는 이름(넓은 검색 38건): 야생의 숨결 22, 야숨 13, 브레스 오브 더 와일드 6. 검색어에도 다 넣어야 수집된다.
       queries: ['젤다 야숨', '야생의 숨결', '브레스 오브 더 와일드'],
+      // 본문:젤다 — 본문은 「젤다:4만원」, 「젤다는68000원」처럼 줄여 쓴다(제목 판정에는 안 쓴다. 제목의 「젤다」는 왕눈일 수 있다)
       includeTerms: [
-        '야숨|야생의 숨결|breath of the wild|botw|브레스 오브 더 와일드',
+        '야숨|야생의 숨결|breath of the wild|botw|브레스 오브 더 와일드|본문:젤다',
       ],
       // 굿즈가 많다. 스위치2 에디션(6만 원대)·대재앙의 시대(무쌍)·Wii U판은 다른 물건이다.
       excludeTerms: [
@@ -187,6 +192,7 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
         '무쌍',
         '교환',
         '스위치2',
+        ...FAKE,
       ],
       ...deal,
     },
@@ -225,6 +231,7 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
         '모빌',
         ...GOODS,
         ...REGION,
+        ...FAKE,
       ],
       ...deal,
     },
@@ -257,6 +264,7 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
         '모음',
         ...GOODS,
         ...REGION,
+        ...FAKE,
       ],
       ...deal,
     },
@@ -267,7 +275,7 @@ export const PRESETS: { label: string; watch: MarketWatchInput }[] = [
       name: '포켓몬 화이트2',
       queries: ['포켓몬 화이트2', '포켓몬스터 화이트 2'],
       includeTerms: ['포켓몬|포켓몬스터|pokemon', '화이트 2|white 2'],
-      excludeTerms: ['3ds', ...GOODS, ...REGION],
+      excludeTerms: ['3ds', ...GOODS, ...REGION, ...FAKE],
       ...deal,
     },
   },
@@ -297,15 +305,22 @@ function Field({
   children,
 }: {
   label: string;
-  hint?: string;
+  // 있으면 children에 aria-describedby={hint.id}를 단다
+  hint?: { id: string; text: string };
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-semibold">{label}</span>
-      {children}
-      {hint && <span className="text-xs text-text-muted">{hint}</span>}
-    </label>
+    <div className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1">
+        <span className="font-semibold">{label}</span>
+        {children}
+      </label>
+      {hint && (
+        <p id={hint.id} className="text-xs text-text-muted">
+          {hint.text}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -354,6 +369,15 @@ export default function WatchForm({
       active: watch?.active ?? true,
       dealOnly,
     };
+    const invalid =
+      body.queries.length > 5
+        ? '검색어는 5개까지예요.'
+        : body.minPrice != null &&
+            body.maxPrice != null &&
+            body.minPrice > body.maxPrice
+          ? '최소 가격이 최대 가격보다 커요.'
+          : '';
+    if (invalid) return setError(invalid);
     setBusy(true);
     setError('');
     try {
@@ -391,6 +415,9 @@ export default function WatchForm({
         <input
           className={cn(inputClass, 'rounded-none px-2')}
           value={name}
+          name="name"
+          autoComplete="off"
+          spellCheck={false}
           onChange={(e) => setName(e.target.value)}
           required
           maxLength={40}
@@ -398,11 +425,18 @@ export default function WatchForm({
       </Field>
       <Field
         label="검색어"
-        hint="사이트 검색창에 넣는 말이에요. 한 줄에 하나, 5개까지."
+        hint={{
+          id: 'hint-queries',
+          text: '사이트 검색창에 넣는 말이에요. 한 줄에 하나, 5개까지.',
+        }}
       >
         <textarea
           className={area}
           value={queries}
+          aria-describedby="hint-queries"
+          name="queries"
+          autoComplete="off"
+          spellCheck={false}
           onChange={(e) => setQueries(e.target.value)}
           rows={3}
           required
@@ -411,22 +445,36 @@ export default function WatchForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="반드시 포함"
-          hint="줄마다 하나는 제목에 꼭 있어야 해요. 비슷한 말은 | 로 이어요 (레츠고|렛츠고)."
+          hint={{
+            id: 'hint-include',
+            text: '줄마다 하나는 제목에 꼭 있어야 해요. 비슷한 말은 | 로 이어요 (레츠고|렛츠고). 앞에 본문: 을 붙이면 제목 판정엔 안 쓰고 본문에서 값을 찾을 때만 써요 (본문:젤다).',
+          }}
         >
           <textarea
             className={area}
             value={include}
+            aria-describedby="hint-include"
+            name="include"
+            autoComplete="off"
+            spellCheck={false}
             onChange={(e) => setInclude(e.target.value)}
             rows={6}
           />
         </Field>
         <Field
           label="제외어"
-          hint="하나라도 있으면 걸러요. 띄어 쓴 단어는 붙여 쓴 것도 잡아요 (칩 x → 칩X). 구매글은 자동으로 걸러요."
+          hint={{
+            id: 'hint-exclude',
+            text: '하나라도 있으면 걸러요. 띄어 쓴 단어는 붙여 쓴 것도 잡아요 (칩 x → 칩X). 구매글은 자동으로 걸러요.',
+          }}
         >
           <textarea
             className={area}
             value={exclude}
+            aria-describedby="hint-exclude"
+            name="exclude"
+            autoComplete="off"
+            spellCheck={false}
             onChange={(e) => setExclude(e.target.value)}
             rows={6}
           />
@@ -438,7 +486,6 @@ export default function WatchForm({
             type="number"
             inputMode="numeric"
             min={0}
-            step={1000}
             className={cn(inputClass, 'rounded-none px-2')}
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
@@ -449,7 +496,6 @@ export default function WatchForm({
             type="number"
             inputMode="numeric"
             min={0}
-            step={1000}
             className={cn(inputClass, 'rounded-none px-2')}
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
