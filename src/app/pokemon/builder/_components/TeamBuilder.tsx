@@ -56,10 +56,12 @@ function toSlots(data: (TeamMember | null)[]): (TeamMember | null)[] {
   return next;
 }
 
-function EmptySlot({ onClick }: { onClick: () => void }) {
+function EmptySlot({ onClick, slot }: { onClick: () => void; slot: number }) {
   return (
     <button
       onClick={onClick}
+      // 여섯 칸이 모두 「포켓몬 추가」라 몇 번째 칸인지 이름에 넣는다
+      aria-label={`${slot}번째 칸에 포켓몬 추가`}
       className="flex h-36 flex-col items-center justify-center gap-2 rounded-none border-2 border-dashed border-text-muted text-text-muted transition-colors hover:border-primary hover:text-primary"
     >
       <span aria-hidden className="text-3xl">+</span>
@@ -82,7 +84,8 @@ function FilledSlot({
       <button
         onClick={onRemove}
         aria-label={`${member.nameKo} 팀에서 제거`}
-        className="absolute right-2 top-2 text-xs text-text-muted hover:text-red-500"
+        // 누르는 곳을 넓힌다(글자 하나 크기라 잘 안 눌렸다)
+        className="absolute right-0 top-0 p-2 text-xs text-text-muted hover:text-red-700 dark:hover:text-red-400"
       >
         ✕
       </button>
@@ -185,13 +188,13 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
     setPickerSlot(null);
   };
 
+  // 한 마리 빼기도 5초 되돌리기를 띄운다(전엔 작은 ✕ 한 번에 바로 사라졌다)
   const handleRemove = (index: number) => {
     invalidatePendingClear();
-    setTeam((prev) => {
-      const next = [...prev];
-      next[index] = null;
-      return next;
-    });
+    const member = team[index];
+    const next = [...team];
+    next[index] = null;
+    replaceTeam(next, format, `${member?.nameKo ?? "포켓몬"}을(를) 팀에서 뺐습니다.`);
   };
 
   const handleSetChange = (index: number, set: BattleSet | null) => {
@@ -281,7 +284,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
               onSetChange={(set) => handleSetChange(i, set)}
             />
           ) : (
-            <EmptySlot key={i} onClick={() => openPicker(i)} />
+            <EmptySlot key={i} slot={i + 1} onClick={() => openPicker(i)} />
           )
         )}
       </div>

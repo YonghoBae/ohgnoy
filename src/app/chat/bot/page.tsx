@@ -1,23 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 // The backend has no /chatbot endpoint yet, so this page only states that the
 // bot is not available; the input stays visible but disabled.
+// 로그인 벽은 뺐다: 「준비 중」 안내를 보려고 로그인할 이유가 없다.
 const Chat = () => {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!localStorage.getItem('token')) {
-      router.push('/auth/login');
-    }
-  }, []);
-
   return (
     <div
-      className="flex flex-col h-[calc(100dvh-8rem)] min-h-80 px-6 py-6 lg:px-8"
+      className="flex flex-col h-[calc(100dvh-8rem)] min-h-80 px-0 py-6 sm:px-6 lg:px-8"
     >
       <h1 className="sr-only">챗봇</h1>
       <div
@@ -40,7 +31,7 @@ const Chat = () => {
 
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="w-full pl-3 pr-1 py-1 rounded-3xl border border-border bg-surface opacity-60 items-center gap-2 flex flex-wrap justify-between mt-4 pb-4"
+        className="w-full pl-3 pr-1 py-1 rounded-3xl border border-border bg-surface opacity-60 items-center gap-2 flex flex-wrap justify-between my-4"
       >
         <div className="flex items-center gap-2 flex-grow">
           <input

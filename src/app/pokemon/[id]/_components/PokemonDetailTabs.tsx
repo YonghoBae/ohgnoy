@@ -6,8 +6,7 @@ import { PokemonMove } from "@/types/pokemon/domain";
 import MoveList from "./MoveList";
 import BattleTab from "./BattleTab";
 
-type Tab = "info" | "moves" | "battle";
-const TAB_KEYS: Tab[] = ["info", "moves", "battle"];
+export type Tab = "info" | "moves" | "battle";
 
 interface Props {
   infoContent: React.ReactNode;
@@ -15,6 +14,8 @@ interface Props {
   tmMoves: PokemonMove[];
   battleData: PokemonBattleData;
   pokemonName: string;
+  // 서버가 ?tab=에서 읽어 준 첫 탭(전엔 마운트 뒤에 읽어 「도감 정보」가 먼저 번쩍였다)
+  initialTab: Tab;
 }
 
 export default function PokemonDetailTabs({
@@ -23,8 +24,15 @@ export default function PokemonDetailTabs({
   tmMoves,
   battleData,
   pokemonName,
+  initialTab,
 }: Props) {
-  const [tab, setTab] = useState<Tab>("info");
+  const [tab, setTab] = useState<Tab>(initialTab);
+  // 뒤로 가기로 돌아오면 Next가 처음 렌더한 화면(initialTab)을 다시 쓰는데, 주소의 ?tab=은
+  // 그 뒤 replaceState로 바꾼 값이다. 주소 쪽을 따른다.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("tab");
+    if (fromUrl === "info" || fromUrl === "moves" || fromUrl === "battle") setTab(fromUrl);
+  }, []);
   const baseId = useId();
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
     info: null,
@@ -37,19 +45,6 @@ export default function PokemonDetailTabs({
     { key: "moves", label: "기술" },
     { key: "battle", label: "실전 데이터" },
   ];
-
-  // No Suspense boundary wraps this page for useSearchParams, so read the
-  // initial tab from the URL directly on mount; first paint keeps the
-  // server-rendered "info" default.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const initial = params.get("tab");
-    if (initial && (TAB_KEYS as string[]).includes(initial)) {
-      setTab(initial as Tab);
-    }
-    // mount only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const selectTab = (next: Tab) => {
     setTab(next);

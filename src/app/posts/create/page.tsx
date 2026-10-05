@@ -8,6 +8,7 @@ const CreatePost = () => (
     heading="게시글 작성"
     submitLabel="게시글 작성"
     save={postApi.create}
+    cancelHref="/posts"
   />
 );
 

@@ -1,15 +1,11 @@
 "use client";
 
 import styles from "./switch.module.css";
-import { memo, useEffect, useState } from "react";
-
-declare global {
-  var updateDOM: () => void;
-}
+import { useEffect, useState } from "react";
 
 type ColorSchemePreference = "system" | "dark" | "light";
 
-const STORAGE_KEY = "nextjs-blog-starter-theme";
+import { STORAGE_KEY } from "./theme-script";
 const modes: ColorSchemePreference[] = ["system", "dark", "light"];
 const MODE_LABEL: Record<ColorSchemePreference, string> = {
   system: "시스템",
@@ -17,46 +13,7 @@ const MODE_LABEL: Record<ColorSchemePreference, string> = {
   light: "라이트",
 };
 
-/** to reuse updateDOM function defined inside injected script */
-
-/** function to be injected in script tag for avoiding FOUC (Flash of Unstyled Content) */
-export const NoFOUCScript = (storageKey: string) => {
-  /* can not use outside constants or function as this script will be injected in a different context */
-  const [SYSTEM, DARK, LIGHT] = ["system", "dark", "light"];
-
-  /** Modify transition globally to avoid patched transitions */
-  const modifyTransition = () => {
-    const css = document.createElement("style");
-    css.textContent = "*,*:after,*:before{transition:none !important;}";
-    document.head.appendChild(css);
-
-    return () => {
-      /* Force restyle */
-      getComputedStyle(document.body);
-      /* Wait for next tick before removing */
-      setTimeout(() => document.head.removeChild(css), 1);
-    };
-  };
-
-  const media = matchMedia(`(prefers-color-scheme: ${DARK})`);
-
-  /** function to add remove dark class */
-  window.updateDOM = () => {
-    const restoreTransitions = modifyTransition();
-    const mode = localStorage.getItem(storageKey) ?? SYSTEM;
-    const systemMode = media.matches ? DARK : LIGHT;
-    const resolvedMode = mode === SYSTEM ? systemMode : mode;
-    const classList = document.documentElement.classList;
-    if (resolvedMode === DARK) classList.add(DARK);
-    else classList.remove(DARK);
-    document.documentElement.setAttribute("data-mode", mode);
-    document.documentElement.style.colorScheme = resolvedMode;
-    restoreTransitions();
-  };
-  window.updateDOM();
-  media.addEventListener("change", window.updateDOM);
-};
-
+// 깜빡임 막는 스크립트는 theme-script.ts로 옮겼다(레이아웃 <head>에서 실행: 본문 중간에 있으면 다크 모드 사용자에게 밝은 화면이 먼저 비쳤다)
 let updateDOM: () => void;
 
 /**
@@ -99,22 +56,11 @@ const Switch = () => {
   );
 };
 
-const Script = memo(() => (
-  <script
-    dangerouslySetInnerHTML={{
-      __html: `(${NoFOUCScript.toString()})('${STORAGE_KEY}')`,
-    }}
-  />
-));
-
 /**
  * This component wich applies classes and transitions.
  */
 export const ThemeSwitcher = () => {
   return (
-    <>
-      <Script />
-      <Switch />
-    </>
+    <Switch />
   );
 };

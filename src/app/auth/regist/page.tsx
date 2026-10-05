@@ -6,7 +6,8 @@ import { UserRegist } from '@/interfaces/user';
 import { useRouter } from 'next/navigation';
 import FormAlert from '@/app/_components/formAlert';
 import { userApi } from '@/lib/api/user';
-import { inputClass, buttonPrimaryClass } from '@/lib/utils';
+import { inputClass, buttonPrimaryClass, buttonSecondaryClass } from '@/lib/utils';
+import { safeNext } from '@/lib/user/loginNext';
 
 type AuthStatus = 'idle' | 'sending' | 'sent' | 'verified';
 type Field = 'nickname' | 'email' | 'auth_code' | 'password_confirm' | 'general';
@@ -180,7 +181,9 @@ const Regist = () => {
       const result = (await userApi.register(user)) as RegistResult;
 
       if (result.code === undefined && (result.userId !== undefined || result.email)) {
-        router.push('/auth/login');
+        // 로그인 화면에 「가입을 마쳤어요」를 띄우고, 들어온 곳(?next=)이 있으면 로그인 뒤 그리로 간다
+        const back = safeNext(new URLSearchParams(window.location.search).get('next'));
+        router.replace(`/auth/login?registered=1${back ? `&next=${encodeURIComponent(back)}` : ''}`);
       } else if (result.code === 4090) {
         setErrors({ email: '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 사용하세요.' });
         refs.email.current?.focus();
@@ -254,6 +257,7 @@ const Regist = () => {
                 value={user.nickname}
                 onChange={changeUser}
                 required
+                maxLength={20}
                 autoComplete="nickname"
                 spellCheck={false}
                 className={inputClass}
@@ -278,6 +282,14 @@ const Regist = () => {
                 required
                 autoComplete="email"
                 spellCheck={false}
+                // Enter는 폼 제출(빈 비밀번호 칸으로 튐) 대신 인증번호 보내기. 한글 조합 중 Enter는 건드리지 않는다.
+                // 인증을 마친 뒤에는 원래대로 폼 제출(다시 보내면 인증이 풀렸다).
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && authStatus !== 'verified') {
+                    e.preventDefault();
+                    if (authStatus !== 'sending' && cooldown <= 0) sendMail();
+                  }
+                }}
                 className={inputClass}
                 {...fieldProps('email')}
               />
@@ -287,14 +299,14 @@ const Regist = () => {
                 onClick={sendMail}
                 disabled={authStatus === 'sending' || cooldown > 0}
                 aria-busy={authStatus === 'sending'}
-                className={`${buttonPrimaryClass} ${disabledClass}`}
+                className={`${buttonSecondaryClass} ${disabledClass}`}
               >
                 {sendLabel}
               </button>
 
               <div id="email-status" aria-live="polite">
                 {authStatus === 'sent' && (
-                  <p className="text-sm text-green-600 dark:text-green-400">
+                  <p className="text-sm text-green-800 dark:text-green-400">
                     인증번호를 발송했습니다. 이메일을 확인해주세요.
                   </p>
                 )}
@@ -312,9 +324,14 @@ const Regist = () => {
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   spellCheck={false}
-                  required
                   value={authInput}
                   onChange={changeAuth}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing && authStatus !== 'verified') {
+                      e.preventDefault();
+                      if (!verifying) verifyAuthCode();
+                    }
+                  }}
                   className={inputClass}
                   {...fieldProps('auth_code', 'auth_code-status')}
                 />
@@ -324,14 +341,14 @@ const Regist = () => {
                   onClick={verifyAuthCode}
                   disabled={verifying}
                   aria-busy={verifying}
-                  className={`${buttonPrimaryClass} ${disabledClass}`}
+                  className={`${buttonSecondaryClass} ${disabledClass}`}
                 >
                   {verifying ? '확인 중…' : '인증번호 확인'}
                 </button>
 
                 <div id="auth_code-status" aria-live="polite">
                   {authStatus === 'verified' && (
-                    <p className="text-sm text-green-600 dark:text-green-400 font-semibold">
+                    <p className="text-sm text-green-800 dark:text-green-400 font-semibold">
                       <span aria-hidden="true">✓</span> 인증 완료
                     </p>
                   )}

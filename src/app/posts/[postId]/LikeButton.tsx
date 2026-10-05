@@ -1,14 +1,17 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { needsLogin, postApi, type LikeStatus } from '@/lib/api/post';
+import { loginPath } from '@/lib/user/loginNext';
 
 const LikeButton = ({ postId }: { postId: string }) => {
   const router = useRouter();
   const [status, setStatus] = useState<LikeStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [relogin, setRelogin] = useState(false);
 
   useEffect(() => {
     postApi
@@ -20,17 +23,20 @@ const LikeButton = ({ postId }: { postId: string }) => {
   const toggle = async () => {
     const token = localStorage.getItem('token');
     if (!token) {
-      router.push('/auth/login');
+      // 로그인 뒤 이 글로 돌아온다
+      router.push(loginPath(`/posts/${postId}`));
       return;
     }
     setBusy(true);
     setError('');
+    setRelogin(false);
     try {
       setStatus(await postApi.toggleLike(postId, token));
     } catch (err) {
+      setRelogin(needsLogin(err));
       setError(
         needsLogin(err)
-          ? '로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.'
+          ? '로그인이 만료되었을 수 있습니다.'
           : '좋아요를 처리하지 못했습니다. 잠시 후 다시 시도해주세요.',
       );
     } finally {
@@ -58,6 +64,17 @@ const LikeButton = ({ postId }: { postId: string }) => {
       {error && (
         <p className="text-sm text-text-muted" role="alert">
           {error}
+          {relogin && (
+            <>
+              {' '}
+              <Link
+                href={loginPath(`/posts/${postId}`)}
+                className="font-semibold text-primary underline hover:text-primary-hover"
+              >
+                다시 로그인
+              </Link>
+            </>
+          )}
         </p>
       )}
     </div>

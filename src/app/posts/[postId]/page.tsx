@@ -83,23 +83,29 @@ const PostDetail = () => {
         <span aria-hidden="true">←</span> 게시글 목록
       </Link>
 
-      <div className="mt-8" aria-live="polite">
+      {/* aria-live를 글 전체에 걸면 제목·본문·댓글을 다 읽어서, 상태 문구에만 role=status */}
+      <div className="mt-8">
         {state.kind === 'loading' && (
-          <p className="text-text-muted">불러오는 중…</p>
+          <p className="text-text-muted" role="status">
+            불러오는 중…
+          </p>
         )}
         {state.kind === 'error' && (
-          <p className="text-text-muted">{state.message}</p>
+          <p className="text-text-muted" role="status">
+            {state.message}
+          </p>
         )}
         {state.kind === 'ok' && (
           <article>
-            <h1 className="text-3xl font-bold leading-tight">
+            <h1 className="text-balance break-words text-3xl font-bold leading-tight">
               {state.post.title}
             </h1>
             <p className="mt-2 text-sm text-text-muted">
               {state.post.author.nickname}
               {' · '}
               <DateFormatter dateString={state.post.date} />
-              {state.post.viewCnt != null && ` · 조회 ${state.post.viewCnt}`}
+              {state.post.viewCnt != null &&
+                ` · 조회 ${state.post.viewCnt.toLocaleString('ko-KR')}`}
             </p>
             <TagChips tags={state.post.tags} className="mt-3" />
             {viewerId != null && viewerId === state.post.author.userId && (
@@ -127,10 +133,13 @@ const PostDetail = () => {
             )}
             {state.post.coverImage && (
               // eslint-disable-next-line @next/next/no-img-element -- backend host isn't in next.config images
+              // 크기를 미리 잡아 둔다(불러오면서 본문·좋아요 버튼이 아래로 밀리지 않게)
               <img
                 src={state.post.coverImage}
                 alt=""
-                className="mt-6 max-h-[28rem] w-full rounded-md bg-surface-2 object-cover"
+                width={1200}
+                height={630}
+                className="mt-6 aspect-[1200/630] max-h-[28rem] w-full rounded-md bg-surface-2 object-cover"
               />
             )}
             {state.post.excerpt && (

@@ -1,12 +1,13 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { UserLogin } from '@/interfaces/user';
 import { useRouter } from 'next/navigation';
 import FormAlert from '@/app/_components/formAlert';
 import { userApi } from '@/lib/api/user';
 import { inputClass, buttonPrimaryClass } from '@/lib/utils';
+import { safeNext } from '@/lib/user/loginNext';
 
 type ErrField = 'email' | 'password' | 'general';
 
@@ -24,6 +25,14 @@ const Login = () => {
   const [pending, setPending] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  // 로그인 뒤 돌아갈 곳(?next=)과 회원가입을 막 마치고 왔는지(?registered=1). 주소창에서 읽는다.
+  const [next, setNext] = useState<string | null>(null);
+  const [registered, setRegistered] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setNext(safeNext(q.get('next')));
+    setRegistered(q.get('registered') === '1');
+  }, []);
 
   const changeUser = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUser({ ...user, [e.target.name]: e.target.value });
@@ -41,7 +50,8 @@ const Login = () => {
       // Backend: 2000 ok (data = token), 4040 unknown email, 4010 bad password.
       if (result.code === 2000) {
         localStorage.setItem('token', result.data);
-        router.push('/');
+        // replace: 뒤로 가기로 로그인 화면에 다시 오지 않게
+        router.replace(next ?? '/');
       } else if (result.code === 4040) {
         setErr({
           field: 'email',
@@ -88,6 +98,11 @@ const Login = () => {
       </div>
 
       <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+        {registered && (
+          <p role="status" className="mb-6 text-sm font-semibold text-green-800 dark:text-green-400">
+            회원가입을 마쳤어요. 가입한 이메일로 로그인하세요.
+          </p>
+        )}
         <form className="space-y-6" onSubmit={loginSubmit}>
           <div>
             <label htmlFor="email" className="block text-sm font-medium leading-6">
@@ -165,7 +180,10 @@ const Login = () => {
 
         <p className="mt-10 text-center text-sm text-text-muted">
           계정이 없으신가요?{' '}
-          <Link href="/auth/regist" className="font-semibold leading-6 text-primary hover:text-primary-hover transition-colors">
+          <Link
+            href={next ? `/auth/regist?next=${encodeURIComponent(next)}` : '/auth/regist'}
+            className="font-semibold leading-6 text-primary hover:text-primary-hover transition-colors"
+          >
             회원가입
           </Link>
         </p>

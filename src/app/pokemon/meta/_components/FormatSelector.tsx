@@ -92,12 +92,12 @@ export default function FormatSelector({
           {official.map((f) => formatButton(f, true))}
         </div>
         {currentFormat && (
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-text-muted">
             {currentFormat.desc}
           </p>
         )}
         <details open={currentFormat?.group === "smogon"}>
-          <summary className="cursor-pointer text-xs font-bold text-neutral-500 dark:text-neutral-400">
+          <summary className="cursor-pointer text-xs font-bold text-text-muted">
             Smogon 등급전 (쇼다운)
           </summary>
           <div className="mt-2 flex flex-wrap gap-3">
@@ -107,7 +107,7 @@ export default function FormatSelector({
                 const genLabelId = `format-selector-gen-${gen}`;
                 return (
                   <div key={gen} className="flex flex-col gap-1">
-                    <span id={genLabelId} className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+                    <span id={genLabelId} className="text-xs font-bold text-text-muted">
                       {gen}세대
                     </span>
                     <div role="group" aria-labelledby={genLabelId} className="flex flex-wrap gap-1">
@@ -122,7 +122,7 @@ export default function FormatSelector({
 
       {/* 월 선택 */}
       <div className="flex flex-col gap-1">
-        <span id={periodLabelId} className="text-xs font-bold text-neutral-500 dark:text-neutral-400">기간</span>
+        <span id={periodLabelId} className="text-xs font-bold text-text-muted">기간</span>
         <div role="group" aria-labelledby={periodLabelId} className="flex flex-wrap gap-1">
           <button
             type="button"

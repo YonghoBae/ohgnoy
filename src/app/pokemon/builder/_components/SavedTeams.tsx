@@ -278,6 +278,9 @@ export default function SavedTeams({
               <span className="font-mono-pixel font-bold text-text-muted">팀 이름</span>
               <input
                 name="name"
+                // 「name」만 있으면 브라우저가 사람 이름 자동완성을 띄웠다
+                autoComplete="off"
+                spellCheck={false}
                 autoFocus
                 maxLength={NAME_MAX}
                 defaultValue={dialog.mode === "rename" ? dialog.team.name : active?.name ?? ""}

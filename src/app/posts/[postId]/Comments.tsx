@@ -10,6 +10,7 @@ import {
   writeErrorMessage,
   type CommentResponse,
 } from '@/lib/api/post';
+import { loginPath } from '@/lib/user/loginNext';
 
 const MAX_LENGTH = 1000; // backend rejects longer with 4003
 
@@ -24,8 +25,19 @@ const Comments = ({
   const [loadError, setLoadError] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [content, setContent] = useState('');
+  // 「다시 로그인」으로 갔다 오면 쓰던 댓글을 되살린다(링크를 누를 때 저장한다)
+  const draftKey = `comment-draft:${postId}`;
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem(draftKey);
+      if (draft) setContent(draft);
+      sessionStorage.removeItem(draftKey);
+    } catch {}
+  }, [draftKey]);
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // 로그인이 만료돼 실패했다(다시 로그인 링크를 같이 보여준다)
+  const [relogin, setRelogin] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState('');
 
@@ -42,16 +54,18 @@ const Comments = ({
     if (!token || !content.trim()) return;
     setBusy(true);
     setSubmitError('');
+    setRelogin(false);
     try {
       const created = await postApi.addComment(postId, content, token);
       setComments((prev) => [...(prev ?? []), created]);
       setContent('');
     } catch (err) {
+      setRelogin(needsLogin(err));
       setSubmitError(
         err instanceof ApiError && err.code === 4003
           ? `댓글은 1자 이상 ${MAX_LENGTH}자 이하로 써 주세요.`
           : needsLogin(err)
-            ? '로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.'
+            ? '로그인이 만료되었을 수 있습니다. 쓴 댓글은 그대로 있어요.'
             : '댓글을 등록하지 못했습니다. 잠시 후 다시 시도해주세요.',
       );
     } finally {
@@ -81,15 +95,22 @@ const Comments = ({
         댓글{comments && comments.length > 0 && ` ${comments.length}`}
       </h2>
 
-      <div className="mt-4" aria-live="polite">
-        {loadError && <p className="text-text-muted">{loadError}</p>}
+      {/* aria-live를 댓글 목록 전체에 걸면 불러올 때 전부 읽어서, 상태 문구에만 role=status */}
+      <div className="mt-4">
+        {loadError && (
+          <p className="text-text-muted" role="status">
+            {loadError}
+          </p>
+        )}
         {deleteError && (
           <p className="mb-2 text-sm text-text-muted" role="alert">
             {deleteError}
           </p>
         )}
         {!loadError && !comments && (
-          <p className="text-text-muted">댓글을 불러오는 중…</p>
+          <p className="text-text-muted" role="status">
+            댓글을 불러오는 중…
+          </p>
         )}
         {comments?.length === 0 && (
           <p className="text-text-muted">첫 댓글을 남겨 주세요</p>
@@ -135,19 +156,47 @@ const Comments = ({
           </label>
           <textarea
             id="comment-content"
+            name="content"
+            autoComplete="off"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX_LENGTH}
             rows={3}
-            placeholder="댓글을 입력하세요"
-            className="block w-full rounded-md border border-border bg-surface-2 px-3 py-2 text-text-base placeholder:text-text-muted focus:border-primary focus:outline-none"
+            placeholder="댓글을 입력하세요…"
+            aria-describedby="comment-count"
+            // 초점 표시는 전역 :focus-visible 링을 쓴다(outline-none으로 지우면 1px 테두리 색만 남았다)
+            className="block w-full rounded-md border border-border bg-surface-2 px-3 py-2 text-text-base placeholder:text-text-muted focus:border-primary"
           />
           <div className="mt-2 flex items-center justify-end gap-3">
             {submitError && (
               <p className="mr-auto text-sm text-text-muted" role="alert">
                 {submitError}
+                {relogin && (
+                  <>
+                    {' '}
+                    <Link
+                      href={loginPath(`/posts/${postId}`)}
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem(draftKey, content);
+                        } catch {}
+                      }}
+                      className="font-semibold text-primary underline hover:text-primary-hover"
+                    >
+                      다시 로그인
+                    </Link>
+                  </>
+                )}
               </p>
             )}
+            {/* 붙여 넣은 글이 말없이 잘리지 않게 글자 수를 보여준다 */}
+            <span
+              id="comment-count"
+              className={`text-xs tabular-nums ${content.length >= MAX_LENGTH ? 'font-semibold text-text-base' : 'text-text-muted'}`}
+            >
+              {content.length.toLocaleString('ko-KR')}/
+              {MAX_LENGTH.toLocaleString('ko-KR')}
+            </span>
             <button
               type="submit"
               disabled={busy || !content.trim()}
@@ -159,7 +208,7 @@ const Comments = ({
         </form>
       ) : (
         <Link
-          href="/auth/login"
+          href={loginPath(`/posts/${postId}`)}
           className="mt-6 inline-block text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
         >
           로그인하고 댓글 쓰기

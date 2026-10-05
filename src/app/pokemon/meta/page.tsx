@@ -30,7 +30,7 @@ export default async function MetaPage({ searchParams }: Props) {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold">메타 분석</h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-sm text-text-muted">
           쇼다운 배틀 통계(Smogon) 기준 상위 50개 포켓몬
         </p>
       </div>
@@ -50,14 +50,14 @@ export default async function MetaPage({ searchParams }: Props) {
             <span className="whitespace-nowrap">사용률 랭킹</span>
           </h2>
           {ranking && (
-            <span className="whitespace-nowrap text-xs text-neutral-500">
+            <span className="whitespace-nowrap text-xs text-text-muted">
               레이팅 <span className="tabular-nums">{cutoff}</span> 이상
             </span>
           )}
         </div>
 
         {!ranking ? (
-          <p className="py-8 text-center text-sm text-neutral-500">
+          <p className="py-8 text-center text-sm text-text-muted">
             해당 포맷의 데이터를 불러올 수 없습니다.
             <br />
             다른 기간이나 포맷을 선택해 보세요.

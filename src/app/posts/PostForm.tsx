@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FormAlert from '@/app/_components/formAlert';
 import {
@@ -11,6 +12,7 @@ import {
   type PostResponse,
 } from '@/lib/api/post';
 import { inputClass, buttonPrimaryClass } from '@/lib/utils';
+import { loginPath } from '@/lib/user/loginNext';
 
 type Props = {
   heading: string;
@@ -23,10 +25,18 @@ type Props = {
   };
   // Resolves with the saved post, throws ApiError otherwise.
   save: (formData: FormData, token: string) => Promise<PostResponse>;
+  // 취소하면 돌아갈 곳(새 글은 목록, 수정은 그 글)
+  cancelHref: string;
 };
 
 // Create and edit share this form; each page only decides what `save` calls.
-const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
+const PostForm = ({
+  heading,
+  submitLabel,
+  initial,
+  save,
+  cancelHref,
+}: Props) => {
   const router = useRouter();
 
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -46,7 +56,8 @@ const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
 
   useEffect(() => {
     if (!localStorage.getItem('token')) {
-      router.push('/auth/login');
+      // replace: 뒤로 가기가 다시 이 화면으로 와서 로그인으로 튕기지 않게. 로그인 뒤 이 화면으로 돌아온다.
+      router.replace(loginPath(window.location.pathname));
     }
   }, [router]);
 
@@ -144,15 +155,26 @@ const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8 text-text-base">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <h1 className="mt-10 text-center text-2xl font-bold leading-9">
-          {heading}
-        </h1>
+    // 글쓰기라 로그인 폼(384px)보다 넓게, 목록·글 화면과 같은 폭으로
+    <div className="mx-auto w-full max-w-3xl px-6 py-12 text-text-base">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-balance text-2xl font-bold leading-9">{heading}</h1>
+        <Link
+          href={cancelHref}
+          // 사이트 안 이동에는 beforeunload가 뜨지 않아 쓰던 글이 그냥 사라졌다
+          onClick={(e) => {
+            if (dirty && !window.confirm('작성 중인 내용이 사라져요. 나갈까요?'))
+              e.preventDefault();
+          }}
+          className="text-sm font-semibold text-primary hover:text-primary-hover hover:underline"
+        >
+          취소
+        </Link>
       </div>
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form className="space-y-6" onSubmit={submit}>
+      <div className="mt-8">
+        {/* noValidate: 브라우저 기본 말풍선 대신 아래 한국어 안내와 첫 오류 칸 초점을 쓴다 */}
+        <form className="space-y-6" onSubmit={submit} noValidate>
           <div>
             <label
               htmlFor="title"
@@ -251,7 +273,7 @@ const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
                         setTagErr('');
                       }}
                       aria-label={`태그 ${tag} 삭제`}
-                      className="rounded-full px-1.5 text-text-muted hover:text-text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-text-muted hover:bg-surface hover:text-text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       ×
                     </button>
@@ -265,24 +287,27 @@ const PostForm = ({ heading, submitLabel, initial, save }: Props) => {
                 value={tagDraft}
                 onChange={(e) => changeTagDraft(e.target.value)}
                 onKeyDown={tagKeyDown}
-                disabled={tags.length >= MAX_TAGS}
+                // 꽉 차도 막지 않는다(막으면 탭 순서에서 빠지고 Backspace로 지울 수도 없다). 더 넣으면 안내가 뜬다.
                 type="text"
+                name="tags"
                 autoComplete="off"
+                spellCheck={false}
                 placeholder={
                   tags.length >= MAX_TAGS
-                    ? `태그는 ${MAX_TAGS}개까지`
-                    : '쉼표나 Enter로 추가'
+                    ? `태그는 ${MAX_TAGS}개까지예요`
+                    : '예: 포켓몬, 팀빌더…'
                 }
                 aria-invalid={!!tagErr || undefined}
                 aria-describedby="tags-hint"
-                className={`${inputClass} disabled:opacity-60`}
+                className={inputClass}
               />
               <p
                 id="tags-hint"
                 className="mt-1 text-xs text-text-muted"
                 aria-live="polite"
               >
-                {tagErr || `최대 ${MAX_TAGS}개, 각 ${MAX_TAG_LENGTH}자 이하`}
+                {tagErr ||
+                  `쉼표나 Enter로 추가 · 최대 ${MAX_TAGS}개, 각 ${MAX_TAG_LENGTH}자 이하`}
               </p>
             </div>
           </div>

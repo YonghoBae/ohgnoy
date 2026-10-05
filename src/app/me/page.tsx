@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, ReactNode, useEffect, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { FaRegUser } from 'react-icons/fa';
 import DateFormatter from '@/app/_components/date-formatter';
 import PixelButton from '@/app/_components/ui/pixel/PixelButton';
@@ -11,6 +11,7 @@ import { meApi, type MyComment, type MyProfile } from '@/lib/api/me';
 import { ApiError, needsLogin, type PostResponse } from '@/lib/api/post';
 import { userApi } from '@/lib/api/user';
 import { cn, inputClass } from '@/lib/utils';
+import { loginPath } from '@/lib/user/loginNext';
 
 // Spec: docs/api/favorites-mypage.md. Until the backend ships /users/me the
 // page falls back to /users/token (nickname + email) and hides editing.
@@ -52,12 +53,7 @@ function listBody<T>(
 ) {
   if (list === null) return <Muted>불러오는 중…</Muted>;
   if (list === 'error')
-    return (
-      <Muted>
-        불러오지 못했습니다. 백엔드가 아직 이 기능을 지원하지 않거나 서버에
-        연결할 수 없어요.
-      </Muted>
-    );
+    return <Muted>불러오지 못했어요. 잠시 후 새로고침해 주세요.</Muted>;
   if (list.length === 0) return <Muted>{empty}</Muted>;
   return render(list);
 }
@@ -68,6 +64,13 @@ export default function MyPage() {
   const [posts, setPosts] = useState<ListState<PostResponse>>(null);
   const [comments, setComments] = useState<ListState<MyComment>>(null);
   const [editing, setEditing] = useState(false);
+  // 편집을 닫으면 「프로필 수정」 버튼으로 초점을 돌려준다(누른 버튼이 사라졌다 다시 생겨서 초점이 body로 빠졌다)
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !editing)
+      document.getElementById('profile-edit')?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -109,7 +112,10 @@ export default function MyPage() {
           {profile.state === 'expired'
             ? '로그인이 만료되었습니다.'
             : '로그인하면 내 정보와 글을 볼 수 있어요.'}{' '}
-          <Link href="/auth/login" className="text-primary underline">
+          <Link
+            href={loginPath('/me')}
+            className="text-primary underline hover:text-primary-hover"
+          >
             로그인하기
           </Link>
         </p>
@@ -120,7 +126,7 @@ export default function MyPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-6 py-12 text-text-base">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">마이페이지</h1>
+        <h1 className="text-balance text-2xl font-bold">마이페이지</h1>
         <PixelButton
           variant="ghost"
           onClick={logout}
@@ -131,13 +137,13 @@ export default function MyPage() {
       </div>
 
       <Section title="프로필">
-        <div aria-live="polite">
+        <div>
           {profile.state === 'loading' ? (
             <Muted>불러오는 중…</Muted>
           ) : profile.state === 'error' ? (
             <Muted>
-              내 정보를 불러오지 못했습니다. 서버에 연결할 수 없어요. 잠시 후
-              다시 시도해주세요.
+              내 정보를 불러오지 못했어요. 서버에 연결할 수 없어요. 잠시 후
+              새로고침해 주세요.
             </Muted>
           ) : editing && profile.state === 'ready' ? (
             <ProfileForm
@@ -168,7 +174,9 @@ export default function MyPage() {
                   href={`/posts/${post.postId}`}
                   className="block py-2 hover:text-primary"
                 >
-                  <span className="font-semibold">{post.title}</span>
+                  <span className="break-words font-semibold">
+                    {post.title}
+                  </span>
                   <span className="ml-2 text-xs text-text-muted">
                     <DateFormatter dateString={post.date} />
                   </span>
@@ -243,12 +251,12 @@ function ProfileView({
       )}
       {profile.state === 'fallback' && (
         <Muted>
-          마이페이지 서버 기능이 아직 준비되지 않아 기본 정보만 보여 드려요.
-          수정도 잠시 막아 두었습니다.
+          지금은 기본 정보만 볼 수 있어요. 프로필 수정은 잠시 막아 두었어요.
         </Muted>
       )}
       {onEdit && (
         <PixelButton
+          id="profile-edit"
           variant="ghost"
           onClick={onEdit}
           className="self-start px-3 py-1 text-xs"
@@ -308,29 +316,41 @@ function ProfileForm({
       <label className="flex flex-col gap-1 text-sm">
         닉네임
         <input
-          className={cn(inputClass, 'rounded-none px-2')}
+          className={cn(inputClass, 'rounded-none')}
+          name="nickname"
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           required
           maxLength={NICKNAME_MAX}
           autoComplete="nickname"
+          spellCheck={false}
+          // 「프로필 수정」을 막 눌러 연 폼이라 첫 칸에 바로 초점을 둔다
+          autoFocus
+          aria-describedby={error ? 'profile-error' : undefined}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        소개
+      <div className="flex flex-col gap-1 text-sm">
+        <label htmlFor="profile-summary">소개</label>
         <textarea
-          className={cn(inputClass, 'rounded-none px-2')}
+          id="profile-summary"
+          className={cn(inputClass, 'rounded-none')}
+          name="summary"
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           maxLength={SUMMARY_MAX}
           rows={3}
+          aria-describedby="summary-count"
         />
-        <span className="self-end text-xs text-text-muted">
+        {/* 글자 수는 라벨 밖에 둔다(라벨 안이면 칸 이름에 숫자까지 읽힌다) */}
+        <span
+          id="summary-count"
+          className="self-end text-xs tabular-nums text-text-muted"
+        >
           {summary.length}/{SUMMARY_MAX}
         </span>
-      </label>
+      </div>
       {error && (
-        <p role="alert" className="text-sm text-text-muted">
+        <p id="profile-error" role="alert" className="text-sm text-text-muted">
           {error}
         </p>
       )}

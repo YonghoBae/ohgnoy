@@ -6,6 +6,8 @@ import { Pokemon } from "pokenode-ts";
 export default function usePokemonSearch(pokemonNames: string[]) {
   const [searchResults, setSearchResults] = useState<Map<number, Pokemon>>(new Map());
   const [isSearching, setIsSearching] = useState(false);
+  // 마지막 검색이 실패했다(네트워크). 「결과 없음」과 구분해서 보여준다.
+  const [searchError, setSearchError] = useState(false);
   // Only the most recently started request is allowed to touch state, so a
   // slower response for an older query can never overwrite a newer one.
   const requestIdRef = useRef(0);
@@ -22,6 +24,7 @@ export default function usePokemonSearch(pokemonNames: string[]) {
       }
 
       setIsSearching(true);
+      setSearchError(false);
       try {
         let matched: string[];
         if (/[가-힣]/.test(query)) {
@@ -45,9 +48,10 @@ export default function usePokemonSearch(pokemonNames: string[]) {
 
         const results = await Promise.all(
           matched.map((name) =>
-            fetch(`https://pokeapi.co/api/v2/pokemon/${name}`).then(
-              (r) => r.json() as Promise<Pokemon>
-            )
+            fetch(`https://pokeapi.co/api/v2/pokemon/${name}`).then((r) => {
+              if (!r.ok) throw new Error(`pokemon ${name} ${r.status}`);
+              return r.json() as Promise<Pokemon>;
+            })
           )
         );
         if (requestId === requestIdRef.current) {
@@ -55,6 +59,7 @@ export default function usePokemonSearch(pokemonNames: string[]) {
         }
       } catch (error) {
         console.error("Search error:", error);
+        if (requestId === requestIdRef.current) setSearchError(true);
       } finally {
         if (requestId === requestIdRef.current) setIsSearching(false);
       }
@@ -62,12 +67,20 @@ export default function usePokemonSearch(pokemonNames: string[]) {
     [pokemonNames]
   );
 
+  // 진행 중인 요청만 버린다(결과는 그대로 둔다). 새 글자를 치는 순간 부르면 이전 검색어의 응답이
+  // 200ms 대기 중에 끼어들지 못한다.
+  const cancelSearch = useCallback(() => {
+    requestIdRef.current += 1;
+    setIsSearching(false);
+  }, []);
+
   const clearSearch = () => {
     // Invalidate any in-flight request so it can't land after this clear.
     requestIdRef.current += 1;
     setSearchResults(new Map());
     setIsSearching(false);
+    setSearchError(false);
   };
 
-  return { searchResults, isSearching, search, clearSearch };
+  return { searchResults, isSearching, searchError, search, cancelSearch, clearSearch };
 }

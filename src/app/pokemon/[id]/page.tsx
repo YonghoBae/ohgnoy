@@ -13,10 +13,15 @@ import PokemonHeader from "./_components/PokemonHeader";
 import PokemonInfo from "./_components/PokemonInfo";
 import PokemonStatsSection from "./_components/PokemonStats";
 import EvolutionChainSection from "./_components/EvolutionChain";
-import PokemonDetailTabs from "./_components/PokemonDetailTabs";
+import PokemonDetailTabs, { type Tab } from "./_components/PokemonDetailTabs";
+
+// "use client" 모듈의 함수는 서버에서 부를 수 없어 여기서 고른다
+const toTab = (raw: string | undefined): Tab =>
+  raw === "moves" || raw === "battle" ? raw : "info";
 
 interface Props {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }
 
 // Same fetches as the page (cached via revalidate: false), same name as the header.
@@ -33,8 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PokemonDetailPage({ params }: Props) {
+export default async function PokemonDetailPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { tab } = await searchParams;
   const idOrName = isNaN(Number(id)) ? id : Number(id);
 
   try {
@@ -80,6 +86,7 @@ export default async function PokemonDetailPage({ params }: Props) {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
         <PokemonHeader pokemon={detail} />
         <PokemonDetailTabs
+          initialTab={toTab(tab)}
           infoContent={infoContent}
           levelUpMoves={detail.levelUpMoves}
           tmMoves={detail.tmMoves}
