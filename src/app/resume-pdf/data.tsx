@@ -167,15 +167,15 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     name: 'LLM Wiki 및 일정 관리 시스템',
     subtitle: 'AJT',
     period: '2026.07 ~ 2026.08',
-    team: '6인 (SSAFY 2학기 자율 프로젝트)',
+    team: '6인 (SSAFY 2학기 공통 프로젝트)',
     role: 'AI 파트 담당',
     repo: 'github.com/YonghoBae/ajt-llm-wiki',
     oneLiner: deckOneLiner('AJT'),
-    stack: deckStack('AJT', ['FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'PostgreSQL', 'Jenkins', 'Docker', 'LangSmith']),
+    stack: deckStack('AJT', ['FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'MySQL', 'Jenkins', 'Docker', 'LangSmith']),
     highlights: [
       {
-        label: '판정 기준 불일치 제거',
-        text: '통과 게이트와 검사 결과의 기준을 일치시켜 모델 호출 40회 → 12회',
+        label: '각주 대조 실패 원인 교정',
+        text: '따옴표·마크다운 정규화로 4회 실패하던 문서 처리 — 1회 재실행에서 40턴 → 12턴',
       },
       {
         label: '근거 검증 자동화',
@@ -183,7 +183,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       },
       {
         label: '한국어 검색 교정',
-        text: '공백 분리 색인을 2글자 n-gram으로 — 상위 5건 재현율 0.33 → 0.60',
+        text: '공백 분리 색인을 MySQL 2글자 n-gram으로 — 상위 5건 재현율 0.38 → 0.60',
       },
     ],
   },
@@ -192,7 +192,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     subtitle: '',
     period: '2026.05 ~ 2026.07',
     team: '2인 (SSAFY 1학기 최종 프로젝트)',
-    role: '분석 에이전트·산출물 문서 11종 단독, 백엔드 연동',
+    role: '분석 에이전트 설계 주도·산출물 문서 11종, 백엔드 연동',
     repo: 'github.com/finalyongoh/agenttrace',
     oneLiner: deckOneLiner('AgentHub'),
     stack: deckStack('AgentHub', ['Python', 'LangGraph', 'LangChain', 'FastAPI', 'PostgreSQL', 'tree-sitter', 'Java 21', 'Spring Boot', 'Spring Batch', 'JPA']),
@@ -214,7 +214,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
   {
     name: 'Leafy – AI 기반 정서 지원 경험 설계 프로젝트',
     subtitle: '',
-    period: '2025.03 ~ 2025.11',
+    period: '2024.09 ~ 2025.12',
     team: '3인',
     role: '팀장 / 백엔드 전반 / AI Agent 파이프라인 / WebSocket / 배포 자동화',
     repo: 'github.com/InnerEcho/API',
@@ -235,7 +235,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
       },
       {
         label: 'Docker 기반 배포 자동화',
-        text: 'GitHub Actions + Docker CI/CD — 배포 34건 중앙값 1.5분',
+        text: 'GitHub Actions + Docker CI/CD — GitHub Secrets 기준 .env 생성으로 설정 누락 방지',
       },
     ],
   },
@@ -256,10 +256,10 @@ export const RESUME_PROJECTS: ResumeProject[] = [
         text: 'Function Calling + PGVector(RAG) 연동, 승인 후 조치 실행',
       },
       {
-        label: '프롬프트 엔지니어링으로 에이전트 행동 교정',
+        label: '프롬프트를 같은 조건 평가로 선택',
         // 이 A/B 수치는 원래 상단 「핵심 역량」 요약에 있었는데, 그 절이 아래 프로젝트
         // 경험과 중복이라 없앴습니다. 근거가 나올 자리는 원래 여기입니다.
-        text: '역할·종료 기준 명시로 되묻던 편향 제거, 개선안의 통과율 회귀(66% → 11%)를 A/B 228회로 배포 전 적발',
+        text: '장애 시나리오 38종 × 3회 평가로 운영 중이던 개선안의 통과율 저하(66% → 11%)를 찾아 기존안으로 롤백',
       },
       {
         label: 'Docker 빌드 파이프라인 최적화',
@@ -294,7 +294,7 @@ export const COVER_LETTER: { title: string; paragraphs: string[] }[] = [
       '관측할 수 없는 대상은 문제가 생겨도 원인을 짐작하게 됩니다.',
       '졸업작품 Leafy에서 백엔드 전반과 필요한 프론트엔드 연결부를 맡았습니다. 단일 모델이 공감과 판단을 동시에 수행하기 어렵다는 문제를 확인해 공감과 조언 역할을 분리하고, 단기 기억은 Redis, 장기 기억은 벡터 검색으로 나눈 구조를 설계·구현했습니다. 만든 서비스를 홈서버에 올려 운영하면서 남은 문제는 기능이 아니라, 문제를 사람이 눈치채야 알 수 있는 구조였습니다.',
       '그래서 관측 흐름을 먼저 만들었습니다. Prometheus로 서버와 컨테이너 지표를 모으다 원격 데스크톱 소프트웨어에서 막혔습니다. 내보내는 지표가 없어서, 로그를 파싱하는 방법은 필요한 상태값이 남지 않아 제외했고 debug 로그를 켜는 방법은 I/O 부담 때문에 접었습니다. 결국 C++ 소스를 읽어 내부에서 성능 데이터를 집계하는 지점을 찾아 외부에서 수집할 수 있는 형태로 노출했습니다.',
-      '수집한 지표는 경보와 AI 분석, Discord 알림으로 연결했습니다. 관제 스택을 올린 뒤에는 지표를 수집하는 컨테이너가 서버 자원을 크게 쓰고 있는 것을 발견해, 수집 주기를 늘리고 쓰지 않는 지표 7종을 끄자 이 컨테이너의 CPU 점유가 41.7%에서 2.6%로 내려갔습니다. 관측 대상을 늘릴 때는 수집 비용을 먼저 확인합니다.',
+      '수집한 지표는 경보와 AI 분석, Discord 알림으로 연결했습니다. 오픈소스를 고칠 때는 이후 업데이트와 충돌하지 않도록 기존 집계 지점에 연결만 하고 수정 범위를 최소로 유지했습니다. 남이 만든 큰 코드에서도 필요한 지점을 찾아 성능을 해치지 않게 고치는 것을 기준으로 삼습니다.',
     ],
   },
   {

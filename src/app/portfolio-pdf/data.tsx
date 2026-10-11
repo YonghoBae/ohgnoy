@@ -26,7 +26,7 @@ export const PROFILE = {
   // 다 있으니 첫 줄까지 성과로 쓸 자리가 없습니다.
   lead: '약점을 숨기지 않고 정면으로 부딪힙니다.',
   summary:
-    '사내 LLM Wiki · GitHub 저장소 분석 에이전트 · 홈서버 장애 관제를 설계·구현했습니다. 위키 각주 616개를 원문과 대조해 기계로 판정했고, 프롬프트 개선을 시나리오 38종 · 228회 A/B로 재서 통과율이 11%로 회귀한 판본을 배포 전에 걸러냈습니다.',
+    '사내 LLM Wiki · GitHub 저장소 분석 에이전트 · 홈서버 장애 관제를 설계·구현했습니다. 위키 각주 616개를 원문과 대조해 기계로 판정했고, 프롬프트 판본을 장애 시나리오 38종 같은 조건으로 비교해 운영 중이던 개선안의 통과율 저하(66% → 11%)를 찾아 기존안으로 되돌렸습니다.',
 };
 
 // ----------------------------------------------------------------------------
@@ -64,20 +64,20 @@ export const TIMELINE: {
   {
     title: '온프레미스 홈서버 구축·운영',
     period: '2025 ~ 운영 중',
-    meta: '개인 · 1인 · 컨테이너 27종 상시 가동',
+    meta: '개인 · 1인 · Docker 서비스 상시 운영',
     note: '위 세 프로젝트가 실제로 도는 실행 환경',
   },
   {
     project: 'AgentHub',
     title: 'AgentHub: GitHub 저장소 분석',
     period: '2026.05 ~ 07',
-    meta: 'SSAFY 팀 프로젝트 · 2인 · 분석 에이전트 단독',
+    meta: 'SSAFY 팀 프로젝트 · 2인 · 분석 에이전트 설계 주도',
     note: 'GitHub 오픈소스를 수집·분석해, AI 분석 결과와 커뮤니티 신호를 함께 주는 기술 탐색 서비스',
   },
   {
     project: 'Leafy',
     title: 'Leafy: AI 정서 케어 · AR 멀티플레이',
-    period: '2025.03 ~ 11',
+    period: '2024.09 ~ 2025.12',
     meta: '3인 팀 · 팀장 · 백엔드와 AI 파이프라인',
     note: '1인 가구가 AR 반려식물과 대화하며 감정을 나누고, AI가 그 기록을 정리해 주는 정서 교감 앱',
   },
@@ -234,7 +234,7 @@ export const PROJECTS: DeckProject[] = [
     ],
     purposeSource: '요구사항정의서 v2.24 「1. 문서 목적」·「2. 프로젝트 개요」',
     teamMakeup: [
-      '2026.07.07 ~ 08.11 (약 5주) · SSAFY 2학기 자율 프로젝트',
+      '2026.07.07 ~ 08.11 (약 5주) · SSAFY 2학기 공통 프로젝트',
       '6인 팀 · 본인은 AI 파트',
       '에이전트 동작에 걸린 백엔드·프론트 수정까지 직접 처리',
     ],
@@ -243,7 +243,7 @@ export const PROJECTS: DeckProject[] = [
       '**문서 파싱과 일정 추출** — PDF는 PyMuPDF · DOCX는 python-docx · XLSX는 openpyxl, 스캔본은 Gemini 비전 OCR · 문서에서 일정 초안을 뽑아 조회 API로 제공',
       '**열람 권한** — 오픈소스의 개인 vault 권한 모델을 사내 부서 권한으로 교체 · 권한이 같은 위키끼리 한 공간(scope)으로 묶어 본문 링크가 범위를 넘지 못하게 함',
       '**질의응답 챗봇** — 권한 범위 안의 위키·일정에만 답하고 출처를 함께 반환',
-      '**검색과 근거 검증** — 위키 본문 전문 검색 색인 설계(PostgreSQL 전문검색, 한국어는 pg_bigm 2-gram) · 각주 검증기로 인용 위치와 원문 문자열 대조',
+      '**검색과 근거 검증** — 위키 본문 전문 검색 색인 설계(MySQL FULLTEXT, 한국어는 2글자 n-gram) · 각주 검증기로 인용 위치와 원문 문자열 대조',
       '**연동 계약과 팀 작업** — FastAPI–Spring 조회 API 10종과 상태·오류 매핑 · Jira · Git Flow · 팀원 MR 리뷰',
     ],
     techChoices: [
@@ -281,7 +281,7 @@ export const PROJECTS: DeckProject[] = [
           '프롬프트에 「안 없어지면 넘어가라」고 적어도 안 지켜짐 → **검사 도구가 뱉는 문구**에 「오류 0건이면 끝」을 박아 넣음',
         ],
         result: [
-          '같은 문서가 **3분 54초**에 성공 — 모델 호출 **40턴 → 12턴**',
+          '같은 문서가 1회 재실행에서 **3분 54초**에 성공 — 에이전트 **40턴 → 12턴**',
           '완성된 위키의 각주 50개를 원문과 대조 — **43개(86%)**가 글자까지 일치',
           '나머지 7개도 지어낸 것이 아니라 떨어져 있는 두 문장을 이어 붙인 것',
         ],
@@ -327,13 +327,13 @@ export const PROJECTS: DeckProject[] = [
           '토큰 계산은 실제 토큰 수를 쓰도록 고치고, 파일명은 한 방식으로 통일해 저장·조회',
         ],
         result: [
-          '상위 5건 재현율 **0.33 → 0.60** — 0건이던 질의가 40개 중 **26 → 7개**',
+          '상위 5건 재현율 공백 분리 **0.38** → 2글자 **0.60** (같은 평가에서 3글자 0.50)',
           '질의를 두 집합으로 나눠 0.60 / 0.55 로 재확인하고, 회귀 테스트로 값을 고정',
         ],
         source: 'ai/experiments/INDEX.md · corpus-ko/README.md',
       },
     ],
-    stack: ['Python', 'FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'PostgreSQL', 'React', 'Jenkins', 'Docker', 'LangSmith'],
+    stack: ['Python', 'FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'MySQL', 'React', 'Jenkins', 'Docker', 'LangSmith'],
     imagePages: [
       {
         src: '/portfolio/ajt-architecture.png',
@@ -362,7 +362,7 @@ export const PROJECTS: DeckProject[] = [
     role: '풀스택 · DevOps',
     repo: 'github.com/YonghoBae/monitoring-agent',
     summary:
-      '1인 프로젝트로 전 구성 요소 직접 구축. 컨테이너 27종이 함께 도는 실제 운영 환경에서 동작.',
+      '1인 프로젝트로 전 구성 요소 직접 구축. 여러 서비스 컨테이너가 함께 도는 실제 홈서버 환경에서 동작.',
     oneLiner:
       '홈서버에 장애 알림이 뜨면 에이전트가 관측 데이터를 스스로 조회해 원인을 분석하고, 위험한 조치는 Discord 승인을 거쳐 실행하는 1차 대응 시스템',
     features: [
@@ -409,7 +409,7 @@ export const PROJECTS: DeckProject[] = [
       '**과거 사례 검색(RAG)** — PGVector에 적재, 임베딩은 Ollama all-minilm 로컬 실행',
       '**승인 워크플로** — Discord 봇(JDA) · 상태를 바꾸는 조치는 승인 후에만 실행',
       '**품질 자동 채점과 회귀 측정** — G-Eval 방식 Judge 모델 4차원 채점 · 시나리오 38종으로 프롬프트 A/B',
-      '**운영 환경 구축** — 온프레미스 홈서버 컨테이너 27종, Nginx 리버스 프록시·HTTPS · Docker 멀티스테이지 + GitHub Actions',
+      '**운영 환경 구축** — 온프레미스 홈서버, Nginx 리버스 프록시·HTTPS · Docker 멀티스테이지 + GitHub Actions',
     ],
     techChoices: [
       {
@@ -475,8 +475,8 @@ export const PROJECTS: DeckProject[] = [
         ],
         result: [
           '개선안 통과율 **66% → 11%** 붕괴 — 도구 호출이 8.1 → 3.1회로 줄고 실행 가능성이 3.2로',
-          '운영 프롬프트를 되돌리고 다시 써서 기준선 수준으로 회복 — 같은 실행에서 64%, 기준선 65%',
-          '배포 전 회귀 측정을 상시 절차로 정착',
+          '결론 없이 끝나는 문제를 고친 v3는 **64%**로 기준선(65%)과 같았지만 도구 호출이 22% 많음',
+          '같은 성능이면 비용이 적은 쪽 — 운영 프롬프트를 기존안(v1)으로 롤백',
         ],
         source: 'docs/EVAL.md · docs/06-에이전트-성능-평가.md',
       },
@@ -506,7 +506,7 @@ export const PROJECTS: DeckProject[] = [
           src: '/portfolio/diagrams/homeserver-infrastructure.html',
         },
         caption: '실행 환경: 온프레미스 홈서버 인프라',
-        note: '컨테이너 27종 상시 가동 · 수집기 CPU 41.7% → 1~2%',
+        note: '온프레미스 홈서버 · Docker·Nginx 리버스 프록시 · Prometheus·Grafana 관측',
       },
     ],
   },
@@ -515,10 +515,10 @@ export const PROJECTS: DeckProject[] = [
     subtitle: 'GitHub 저장소 분석 에이전트',
     period: '2026.05 ~ 2026.07',
     team: 'SSAFY 팀 프로젝트 · 2인',
-    role: '분석 에이전트 단독',
+    role: '분석 에이전트 설계 주도',
     repo: 'github.com/finalyongoh/agenttrace',
     summary:
-      '분석·요약 에이전트 설계와 구현 전부, 산출물 문서 11종과 검토 하네스, 저장소 수집 배치·분석 연동 담당.',
+      '분석·요약 에이전트 설계 주도, 산출물 문서 11종과 검토 하네스, 저장소 수집 배치 설계·분석 연동 담당.',
     oneLiner:
       '개인 개발자가 빠르게 변하는 AI Agent 생태계를 따라갈 수 있도록, GitHub 오픈소스를 수집·분석하고 AI 분석 결과와 커뮤니티 신호를 함께 주는 기술 탐색 서비스',
     features: [
@@ -551,7 +551,7 @@ export const PROJECTS: DeckProject[] = [
     purposeSource: 'AgentHub 시스템정의서 「2. 배경과 문제 정의」',
     teamMakeup: [
       '2026.05 ~ 07 (약 6주, 아이디어 선정 후 구현 5주) · SSAFY 1학기 최종 프로젝트',
-      '2인 팀 · 분석 에이전트(AgentTrace)는 본인 단독',
+      '2인 팀 · 분석 에이전트(AgentTrace)는 본인이 설계 주도',
       '산출물 문서 11종과 검토 하네스, 저장소 수집 배치·분석 연동도 본인',
     ],
     contribution: [
@@ -655,7 +655,7 @@ export const PROJECTS: DeckProject[] = [
   {
     name: 'Leafy',
     subtitle: 'AI 정서 케어 · AR 멀티플레이',
-    period: '2025.03 ~ 2025.11',
+    period: '2024.09 ~ 2025.12',
     team: '3인',
     role: '팀장',
     repo: 'github.com/InnerEcho/API',
@@ -697,7 +697,7 @@ export const PROJECTS: DeckProject[] = [
     ],
     purposeSource: 'Leafy API readme 「Project Overview (HCI Perspective)」',
     teamMakeup: [
-      '2025.03 ~ 11 · 충북대 산학프로젝트 3인 (InnerEcho), 지도교수 면담 4회',
+      '2024.09 ~ 2025.12 · 충북대 산학프로젝트 3인 (InnerEcho), 지도교수 면담 4회',
       '본인(팀장) — 회의 총괄과 일정 조율, API 개발·테스팅, AR/3D',
       '팀원 — UI 디자인과 AI 기능 / 문서 작성과 DB 설계·데이터 처리',
     ],
@@ -808,7 +808,7 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'Spring Boot',
         level: 4,
-        note: '팩토리 패턴으로 도구 인스턴스 분리 — 다중 알람 동시 분석 시 싱글톤 Bean 충돌 제거',
+        note: 'AJT 위키 관계를 백엔드가 양쪽 저장 · 기존 반쪽 데이터 보정 · 기동 시 점검',
       },
       {
         name: 'Python · FastAPI',
@@ -823,7 +823,7 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'Node.js · TypeScript',
         level: 3,
-        note: 'Leafy API — 독립 I/O를 Promise.all로 병렬화, 대화 분석·저장은 Fire-and-Forget',
+        note: 'Leafy API 서버 — 대화 에이전트(LangChain.js) · Redis 단기 기억 · WebSocket 실시간 동기화',
       },
       {
         name: 'Socket.IO · WebSocket',
@@ -863,7 +863,7 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'LLM 평가',
         level: 3,
-        note: 'G-Eval 4차원 자동 채점 하네스 설계 · 시나리오 38종 228회 A/B 로 11% 회귀를 배포 전에 적발',
+        note: 'G-Eval 4차원 자동 채점 하네스 설계 · 시나리오 38종 비교로 운영 중이던 개선안의 저하를 찾아 롤백',
       },
     ],
   },
@@ -883,7 +883,7 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'BM25 · n-gram 색인',
         level: 3,
-        note: '공백 분리 색인을 2글자 n-gram으로 교체 — 상위 5건 재현율 0.33 → 0.60',
+        note: '공백 분리 색인을 MySQL 2글자 n-gram으로 교체 — 상위 5건 재현율 0.38 → 0.60',
       },
       {
         name: 'tree-sitter',
@@ -908,12 +908,12 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'Prometheus · Loki · Grafana',
         level: 3,
-        note: '컨테이너 27종 관제 · 수집 주기 조정과 미사용 메트릭 7종 비활성화로 CPU 41.7% → 1~2%',
+        note: 'Apollo(C++) 포크에 호스트 지연 지표 추가 — 로그 파싱 없이 기존 집계 지점에 콜백',
       },
       {
         name: 'GitHub Actions · Jenkins',
         level: 3,
-        note: '홈서버 배포 자동화 · Leafy 파이프라인 실행 34건 중앙값 1.5분',
+        note: '홈서버 배포 자동화 · Leafy GitHub Actions·Docker 배포 파이프라인 도입',
       },
       {
         name: 'Nginx',
