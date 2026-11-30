@@ -135,8 +135,10 @@ const IMAGE_HEADER_H = 39;
  */
 function vectorSize(src: string) {
   const html = readFileSync(path.join(process.cwd(), 'public', src), 'utf8');
-  const size = html.match(/<canvas[^>]*width="(\d+)"[^>]*height="(\d+)"/);
-  if (!size) throw new Error(`${src}: <canvas>에 width/height가 없습니다`);
+  const size =
+    html.match(/data-page-width="(\d+)"\s+data-page-height="(\d+)"/) ??
+    html.match(/<canvas[^>]*width="(\d+)"[^>]*height="(\d+)"/);
+  if (!size) throw new Error(`${src}: 페이지 또는 <canvas> 크기가 없습니다`);
   return { w: Number(size[1]), h: Number(size[2]) };
 }
 
@@ -382,16 +384,169 @@ function OverviewBlock({
   );
 }
 
-/**
- * 프로젝트 1장 — 개요. **서비스 소개**이지 내 소개가 아닙니다.
- *
- * 한 줄 정의 → 프로젝트 목적 → 주요 기능 → 기간·인원. 담당 역할은 여기 두지
- * 않습니다: 개요에 «내가 해결한 것»이 섞이면 프로젝트가 뭔지 모르는 사람이 그걸
- * 읽을 재료가 없고, 페이지가 프로젝트 소개가 아니라 자기 소개가 됩니다. 담당은
- * 아키텍처 도판 다음 장(`ProjectOwnershipPage`)으로 갑니다 — 도판의 어느 블록이
- * 본인 것인지 짚는 자리가 원래 거기입니다. 숫자와 성과도 여기 두지 않습니다.
- */
-function ProjectSummaryPage({ project }: { project: DeckProject }) {
+/** 확정된 조합안: 상단 서비스 소개, 하단 프로젝트 정보와 기여·기능. */
+function ProjectOverviewPage({
+  project,
+  overview,
+}: {
+  project: DeckProject;
+  overview: NonNullable<DeckProject['overview']>;
+}) {
+  const labelClass = 'text-[21px] font-semibold leading-[1.45] text-[#77756e]';
+  const items = (values: string[], emphasis = false) => (
+    <ul className="space-y-[9px]">
+      {values.map((value) => (
+        <li
+          key={value}
+          className={`relative pl-[19px] text-[23px] leading-[1.5] [word-break:keep-all] ${emphasis ? 'font-semibold' : 'font-normal'}`}
+        >
+          <span aria-hidden className="absolute left-0 font-bold text-[#a6a39a]">·</span>
+          {value}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <Page spread={false}>
+      <div
+        data-project-overview={project.name}
+        className="text-[#242422] antialiased"
+        style={{
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
+          letterSpacing: '-0.5px',
+        }}
+      >
+        <header className="border-b border-[#77756e] pb-[22px]">
+          <div className="flex items-center gap-[20px]">
+            <h1 className="text-[43px] font-bold leading-[1.15] tracking-[-1.4px]">{project.name}</h1>
+            <span className="text-[19px] font-normal text-[#7d7b75]">프로젝트 개요</span>
+          </div>
+          <p className="mt-[11px] text-[23px] font-medium leading-[1.5] text-[#5b5a54]">
+            {overview.subtitle}
+          </p>
+        </header>
+
+        <section className="mt-[22px] grid grid-cols-[120px_minmax(0,1fr)] gap-[28px] rounded-[5px] bg-[#f7f6f3] px-[24px] py-[19px]">
+          <h2 className={`${labelClass} pt-[3px]`}>서비스 소개</h2>
+          <p className="text-[24px] font-medium leading-[1.5] [word-break:keep-all]">
+            {overview.service.map((line, index) => (
+              <Fragment key={line}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
+          </p>
+        </section>
+
+        <div className="mt-[29px] grid grid-cols-[274px_minmax(0,1fr)] gap-[46px]">
+          <aside className="border-r border-[#d3d1c9] pr-[28px]">
+            <h2 className={`${labelClass} mb-[22px]`}>프로젝트 정보</h2>
+            <dl className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-[15px] gap-y-[17px] text-[21px] leading-[1.5] text-[#33312d] [word-break:keep-all]">
+              <dt className="pt-[2px] text-[19px] text-[#77756e]">기간</dt>
+              <dd>{overview.period}</dd>
+              <dt className="pt-[2px] text-[19px] text-[#77756e]">팀</dt>
+              <dd>{overview.team}</dd>
+              <dt className="pt-[2px] text-[19px] text-[#77756e]">담당</dt>
+              <dd className="font-semibold">{project.role.replace(/\s*·\s*/g, '·')}</dd>
+            </dl>
+          </aside>
+
+          <div>
+            <section>
+              <h2 className={`${labelClass} mb-[13px]`}>핵심 기여</h2>
+              {items(overview.contributions, true)}
+            </section>
+            <section className="mt-[23px] border-t border-[#e7e5df] pt-[22px]">
+              <h2 className={`${labelClass} mb-[13px]`}>주요 기능</h2>
+              {items(overview.features)}
+            </section>
+          </div>
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+/** 목적·기능표는 유지하고 메타 정보 중복을 정리한 승인 양식. */
+function ProjectOverviewRowsPage({ project, paper }: { project: DeckProject; paper: PaperName }) {
+  const labelClass = 'text-[21px] font-semibold leading-[1.5] text-[#77756e]';
+  const compact = project.purpose.length > 2;
+  const fitA4 = compact && paper === 'a4';
+  return (
+    <Page spread={false}>
+      <div
+        data-project-overview={project.name}
+        className="text-[#242422] antialiased"
+        style={{
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
+          letterSpacing: '-0.5px',
+          ...(fitA4 ? {
+            width: '1172px',
+            transform: `scale(${(PAPER.a4.px.w - 2 * 14 * 96 / 25.4) / 1172})`,
+            transformOrigin: 'top left',
+          } : {}),
+        }}
+      >
+        <header className="flex justify-between gap-[28px] border-b border-[#77756e] pb-[22px]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-[20px] whitespace-nowrap">
+              <h1 className="text-[43px] font-bold leading-[1.15] tracking-[-1.4px]">{project.name}</h1>
+              <span className="text-[19px] font-normal text-[#7d7b75]">프로젝트 개요</span>
+            </div>
+            <p className="mt-[11px] text-[23px] font-medium leading-[1.5] text-[#5b5a54]">
+              {project.subtitle}
+            </p>
+          </div>
+          <dl className="grid w-[286px] shrink-0 grid-cols-[38px_minmax(0,1fr)] content-start gap-x-[14px] gap-y-[5px] pt-[3px] text-[19px] leading-[1.5] text-[#4a4843]">
+            <dt className="text-[#77756e]">기간</dt>
+            <dd>{project.period.replace(/\s*~\s*/g, '~')}</dd>
+            <dt className="text-[#77756e]">팀</dt>
+            <dd>{project.team}</dd>
+            <dt className="text-[#77756e]">담당</dt>
+            <dd>{project.role.replace(/\s*·\s*/g, '·')}</dd>
+          </dl>
+        </header>
+        <section className="mt-[18px] grid grid-cols-[126px_minmax(0,1fr)] gap-[24px] rounded-[5px] bg-[#f7f6f3] px-[22px] py-[16px]">
+          <h2 className={labelClass}>서비스 소개</h2>
+          <p className="text-[23px] font-medium leading-[1.5] [word-break:keep-all]">{project.oneLiner}</p>
+        </section>
+        <section className={`grid grid-cols-[148px_minmax(0,1fr)] gap-[28px] ${compact ? 'mt-[16px]' : 'mt-[20px]'}`}>
+          <h2 className={labelClass}>프로젝트 목적</h2>
+          <ul className={compact ? 'space-y-[5px]' : 'space-y-[7px]'}>
+            {project.purpose.map((item) => (
+              <li key={item} className="relative pl-[18px] text-[22px] leading-[1.5] [word-break:keep-all]">
+                <span aria-hidden className="absolute left-0 font-bold text-[#aaa69b]">·</span>
+                <Rich text={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className={`grid grid-cols-[148px_minmax(0,1fr)] gap-[28px] ${compact ? 'mt-[16px]' : 'mt-[20px]'}`}>
+          <h2 className={labelClass}>주요 기능</h2>
+          <dl className="border-t border-[#77756e]">
+            {project.features.map((feature) => (
+              <div key={feature.name} className={`grid grid-cols-[150px_minmax(0,1fr)] gap-[24px] border-b border-[#e7e5df] text-[22px] leading-[1.5] [word-break:keep-all] last:border-b-0 ${compact ? 'py-[5px]' : 'py-[7px]'}`}>
+                <dt className="font-semibold text-[#37352f]">{feature.name}</dt>
+                <dd className="text-[#4a4843]"><Rich text={feature.detail} /></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </Page>
+  );
+}
+
+/** 개요 검토를 마친 프로젝트는 확정한 양식으로 렌더합니다. */
+function ProjectSummaryPage({ project, paper }: { project: DeckProject; paper: PaperName }) {
+  if (project.overviewLayout === 'rows') {
+    return <ProjectOverviewRowsPage project={project} paper={paper} />;
+  }
+  if (project.overview) {
+    return <ProjectOverviewPage project={project} overview={project.overview} />;
+  }
+
   return (
     <Page spread={false}>
       <ProjectHeader project={project} kicker="프로젝트 개요" />
@@ -454,36 +609,48 @@ function ProjectSummaryPage({ project }: { project: DeckProject }) {
  * 그 블록을 어디까지 만들었는지도, 문서·리뷰·배포처럼 그림에 없는 일도 말하지
  * 못합니다. 도판은 이 페이지의 그림 판이고, 이 페이지가 본문입니다.
  */
-function ProjectOwnershipPage({ project }: { project: DeckProject }) {
+function ProjectDetailPage({ project, label, title, children }: {
+  project: DeckProject;
+  label: string;
+  title?: string;
+  children: React.ReactNode;
+}) {
   return (
     <Page spread={false}>
-      <SectionHeader
-        project={project}
-        title={inlineTech(project) ? '기술 선택 · 주요 업무' : '주요 업무 및 담당 역할'}
-      />
-      {inlineTech(project) && <TechTable project={project} />}
+      <div data-project-detail={`${project.name}-${label}`} className="text-[#242422] antialiased" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif', letterSpacing: '-0.5px' }}>
+        <header className="border-b border-[#77756e] pb-[22px]">
+          <div className="flex items-center gap-[20px]">
+            <h1 className="text-[43px] font-bold leading-[1.15] tracking-[-1.4px]">{project.name}</h1>
+            <span className="text-[19px] font-normal text-[#7d7b75]">{label}</span>
+          </div>
+          <p className="mt-[11px] text-[23px] font-medium leading-[1.5] text-[#5b5a54]">{title ?? project.subtitle}</p>
+        </header>
+        {children}
+      </div>
+    </Page>
+  );
+}
 
-      {/* 항목만 나열하면 4~5줄에 그쳐 페이지 절반이 빕니다. 범위마다 «그게 무엇까지인지»를
-          한 줄 붙이면 그제야 담당 범위 페이지가 됩니다. */}
-      {/* 한 항목이 한 줄. «무엇을 만들었나»를 그대로 적으면 되고, 이름과 설명으로
-          쪼개 두 칸으로 벌리면 그때부터 설명이 문제 해결에서 옮겨온 문장으로 채워집니다. */}
-      <ul className="mt-[6mm] space-y-[4.6mm]">
+function ProjectOwnershipPage({ project }: { project: DeckProject }) {
+  const combined = inlineTech(project);
+  return (
+    <ProjectDetailPage project={project} label={combined ? '기술 선택·담당 역할' : '주요 업무·담당 역할'}>
+      {combined && <TechTable project={project} />}
+      <ul className={combined ? 'mt-[22px] space-y-[9px]' : 'mt-[24px] space-y-[14px]'}>
         {project.contribution.map((item) => (
           <li
             key={item}
-            className="flex gap-[3mm] text-[20px] leading-[1.45] text-[#37352F]"
+            className={`flex gap-[12px] text-[22px] text-[#37352f] ${combined ? 'leading-[1.4]' : 'leading-[1.5]'}`}
           >
-            <span aria-hidden className="shrink-0 text-[#C6C5C1]">
-              •
-            </span>
-            <span className="min-w-0 text-pretty">
+            <span aria-hidden className="shrink-0 text-[#aaa69b]">·</span>
+            <span className="min-w-0 [word-break:keep-all]">
               <Rich text={item} />
             </span>
           </li>
         ))}
       </ul>
 
-    </Page>
+    </ProjectDetailPage>
   );
 }
 
@@ -506,6 +673,61 @@ function ProjectProblemPage({
   problem: DeckProject['problems'][number];
   index: number;
 }) {
+  if (problem.layout === 'rows') {
+    const rows = [
+      { label: '문제', items: problem.problem },
+      { label: '원인', items: problem.cause },
+      { label: '해결', items: problem.solution },
+      { label: '결과', items: problem.result },
+    ];
+    const dense = rows.reduce((count, row) => count + row.items.length, 0) >= 10;
+    return (
+      <Page spread={false}>
+        <div
+          data-project-problem={`${project.name}-${index + 1}`}
+          className="text-[#242422] antialiased"
+          style={{
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
+            letterSpacing: '-0.5px',
+          }}
+        >
+          <header className="border-b border-[#77756e] pb-[22px]">
+            <div className="flex items-center gap-[20px]">
+              <h1 className="text-[43px] font-bold leading-[1.15] tracking-[-1.4px]">{project.name}</h1>
+              <span className="text-[19px] font-normal text-[#7d7b75]">
+                문제 해결 {CIRCLED[index] ?? index + 1}
+              </span>
+            </div>
+            <p className="mt-[11px] text-[23px] font-medium leading-[1.5] text-[#5b5a54]">
+              {problem.title}
+            </p>
+          </header>
+          <div className="mt-[6px]">
+            {rows.map((row) => (
+              <section
+                key={row.label}
+                className={`grid grid-cols-[148px_1fr] gap-[28px] border-b border-[#e7e5df] last:border-b-0 ${dense ? 'py-[8px]' : 'py-[18px]'}`}
+              >
+                <h2 className="text-[21px] font-semibold leading-[1.5] text-[#77756e]">
+                  {row.label}
+                </h2>
+                <ul className={dense ? 'space-y-[5px]' : 'space-y-[7px]'}>
+                  {row.items.map((item) => (
+                    <li
+                      key={item}
+                      className={`relative pl-[18px] text-[22px] font-normal [word-break:keep-all] before:absolute before:left-0 before:font-bold before:text-[#aaa69b] before:content-['·'] ${dense ? 'leading-[1.4]' : 'leading-[1.5]'}`}
+                    >
+                      <Rich text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      </Page>
+    );
+  }
   return (
     <Page spread={false}>
       <SectionHeader
@@ -559,20 +781,20 @@ export function inlineTech(project: DeckProject) {
 
 function TechTable({ project }: { project: DeckProject }) {
   return (
-    <div className="mt-[5mm]">
-        <div className="flex gap-[8mm] border-b border-[#37352F] pb-[1.6mm] text-[16px] font-semibold tracking-[0.06em] text-[#9B9A97]">
-          <span className="w-[50mm] shrink-0">기술</span>
-          <span className="flex-1">고른 이유</span>
+    <div className="mt-[23px]">
+        <div className="flex gap-[28px] border-b border-[#aaa69c] pb-[12px] text-[19px] font-semibold leading-[1.45] text-[#77756e]">
+          <span className="w-[230px] shrink-0">기술</span>
+          <span className="flex-1">선택 이유와 적용</span>
         </div>
         {project.techChoices.map((choice) => (
           <div
             key={choice.name}
-            className="flex gap-[8mm] border-b border-[#E9E9E7] py-[3.4mm]"
+            className="flex gap-[28px] border-b border-[#e7e5df] py-[12px] last:border-b-0"
           >
-            <span className="w-[50mm] shrink-0 text-[20px] font-semibold leading-snug text-[#37352F]">
+            <span className="w-[230px] shrink-0 text-[22px] font-semibold leading-[1.45] text-[#37352f]">
               {choice.name}
             </span>
-            <span className="min-w-0 flex-1 text-pretty text-[20px] leading-[1.45] text-[#4A4843]">
+            <span className="min-w-0 flex-1 text-[22px] leading-[1.45] text-[#4a4843] [word-break:keep-all]">
               <Rich text={choice.why} />
             </span>
           </div>
@@ -582,11 +804,69 @@ function TechTable({ project }: { project: DeckProject }) {
 }
 
 function ProjectTechPage({ project }: { project: DeckProject }) {
+  if (project.techChoices.length > 0 && project.techChoices.every((choice) => choice.condition)) {
+    return (
+      <Page spread={false}>
+        <div
+          data-project-tech={project.name}
+          className="text-[#242422] antialiased"
+          style={{
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
+            letterSpacing: '-0.5px',
+          }}
+        >
+          <header className="border-b border-[#77756e] pb-[22px]">
+            <div className="flex items-center gap-[20px]">
+              <h1 className="text-[43px] font-bold leading-[1.15] tracking-[-1.4px]">{project.name}</h1>
+              <span className="text-[19px] font-normal text-[#7d7b75]">기술·설계 선택</span>
+            </div>
+            <p className="mt-[11px] text-[23px] font-medium leading-[1.5] text-[#5b5a54]">
+              {project.name === 'AJT'
+                ? '문서를 위키로 재구성하는 접근과 이를 구현한 실행·데이터 구조'
+                : project.subtitle}
+            </p>
+          </header>
+
+          <table className="mt-[23px] w-full table-fixed border-collapse [word-break:keep-all]">
+            <colgroup>
+              <col className="w-[19.625%]" />
+              <col className="w-[29.863%]" />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                {['선택', '필요했던 조건', '선택 이유와 적용'].map((label) => (
+                  <th key={label} scope="col" className="border-b border-[#aaa69c] pb-[13px] pr-[24px] text-left text-[19px] font-semibold leading-[1.45] text-[#77756e]">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {project.techChoices.map((choice) => (
+                <tr key={choice.name} className="border-b border-[#e7e5df] last:border-b-0">
+                  <th scope="row" className="whitespace-pre-line py-[20px] pr-[24px] text-left align-top text-[22px] font-semibold leading-[1.5]">
+                    {choice.name}
+                  </th>
+                  <td className="py-[20px] pr-[24px] align-top text-[22px] leading-[1.5] text-[#68665e]">
+                    {choice.condition}
+                  </td>
+                  <td className="py-[20px] align-top text-[22px] leading-[1.5]">
+                    {choice.why}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Page>
+    );
+  }
+
   return (
-    <Page spread={false}>
-      <SectionHeader project={project} title="기술 선택" />
+    <ProjectDetailPage project={project} label="기술·설계 선택">
       <TechTable project={project} />
-    </Page>
+    </ProjectDetailPage>
   );
 }
 
@@ -604,6 +884,35 @@ function ImagePage({
   image: DeckImage;
   paper: PaperName;
 }) {
+  if (image.vector?.fullPage) {
+    const canvas = vectorSize(image.vector.src);
+    const page = PAPER[paper].px;
+    const scale = Math.min(page.w / canvas.w, page.h / canvas.h);
+    return (
+      <section
+        data-project-architecture={image.isArchitecture ? project.name : undefined}
+        data-project-image={image.caption}
+        className="deck-page relative h-[var(--page-h)] w-[var(--page-w)] shrink-0 overflow-hidden bg-white shadow-[0_1px_12px_rgba(0,0,0,0.14)]"
+      >
+        <iframe
+          src={image.vector.src}
+          title={image.caption}
+          scrolling="no"
+          style={{
+            position: 'absolute',
+            left: (page.w - canvas.w * scale) / 2,
+            top: (page.h - canvas.h * scale) / 2,
+            width: canvas.w,
+            height: canvas.h,
+            border: 0,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+        />
+      </section>
+    );
+  }
+
   const split = image.layout === 'split';
   return (
     <Page tight spread={false}>
@@ -803,7 +1112,7 @@ function ProfilePage() {
  * 상세 페이지 번호(`pageOf`)는 덱을 조립하는 쪽에서 계산해 넘깁니다 — 데이터에 적으면
  * 페이지를 넣거나 뺄 때마다 어긋납니다.
  */
-function TimelinePage({ pageOf }: { pageOf: Map<string, number> }) {
+function TimelinePage({ pageOf, timeline = TIMELINE }: { pageOf: Map<string, number>; timeline?: typeof TIMELINE }) {
   return (
     <Page>
       <Row label={'Professional\nExperience'} sub="프로젝트 이력">
@@ -813,7 +1122,7 @@ function TimelinePage({ pageOf }: { pageOf: Map<string, number> }) {
         {/* 왼쪽 기간 열 + 세로 레일 + 본문. 기간이 한 열에 모여 있어야 연대기로
             읽히고, 오른쪽 페이지 번호가 목차 역할을 합니다. */}
         <ol className="mt-[5mm]">
-          {TIMELINE.map((entry, i) => {
+          {timeline.map((entry, i) => {
             const page = entry.project ? pageOf.get(entry.project) : undefined;
             return (
               <li key={entry.title} className="flex gap-[6mm]">
@@ -826,7 +1135,7 @@ function TimelinePage({ pageOf }: { pageOf: Map<string, number> }) {
                   className="relative flex w-[3mm] shrink-0 justify-center"
                 >
                   <span className="absolute top-[2mm] h-[2mm] w-[2mm] rounded-full bg-[#37352F]" />
-                  {i < TIMELINE.length - 1 && (
+                  {i < timeline.length - 1 && (
                     <span className="absolute top-[4.5mm] bottom-0 w-[0.3mm] bg-[#EDECE8]" />
                   )}
                 </span>
@@ -926,7 +1235,7 @@ function SkillsPage({
  * "에이전트에 어떤 제약을 걸어 쓰나"입니다. 항목은 전부 본인 저장소의 규칙 파일이
  * 근거이고, 각 블록에 그 출처를 함께 적습니다.
  */
-function AiPracticePage({ paper }: { paper: PaperName }) {
+function AiPracticePage({ paper, blocks = AI_PRACTICE }: { paper: PaperName; blocks?: typeof AI_PRACTICE }) {
   return (
     // 위에서부터 쌓습니다 — spread로 벌리면 머리글과 본문 사이가 텅 빕니다.
     <Page spread={false}>
@@ -945,7 +1254,7 @@ function AiPracticePage({ paper }: { paper: PaperName }) {
         </p>
       </div>
       <div className="mt-[3mm] columns-2 gap-x-[12mm] [column-fill:balance]">
-          {AI_PRACTICE.map((block) => (
+          {blocks.map((block) => (
             <section
               key={block.title}
               className={`break-inside-avoid border-t border-[#E9E9E7] ${
@@ -1038,21 +1347,30 @@ function CredentialsPage() {
 
 export default function PortfolioDeck({
   paper = 'ppt',
+  projects = PROJECTS,
+  timeline = TIMELINE,
+  skillGroups = SKILL_GROUPS,
+  aiPractice = AI_PRACTICE,
 }: {
   paper?: PaperName;
+  projects?: DeckProject[];
+  timeline?: typeof TIMELINE;
+  skillGroups?: typeof SKILL_GROUPS;
+  aiPractice?: typeof AI_PRACTICE;
 }) {
   const { mm } = PAPER[paper];
 
   // 목차의 페이지 번호. 앞서는 것은 표지·목차 둘뿐입니다 — Skills·AI 활용·학력은
-  // 프로젝트 뒤로 보냈습니다. 프로젝트는 개요 1 + 담당 1 (+ 기술 선택) + 문제 해결 + 도판.
+  // 프로젝트 뒤로 보냈습니다. 개요·선택된 담당 장·기술 선택·문제 해결·도판을 합산합니다.
   const PAGES_BEFORE_PROJECTS = 2;
   const pageOf = new Map<string, number>();
-  PROJECTS.reduce((page, project) => {
+  projects.reduce((page, project) => {
     pageOf.set(project.name, page);
     return (
-      // 개요 1 + 담당 역할 1, 기술 선택은 행이 3개 이상일 때만 한 장.
+      // 개요 1 + 별도 담당 역할(표시할 때만 1), 기술 선택은 행이 3개 이상이면 한 장.
       page +
-      2 +
+      1 +
+      (project.showOwnershipPage === false ? 0 : 1) +
       (inlineTech(project) ? 0 : 1) +
       project.problems.length +
       (project.imagePages?.length ?? 0)
@@ -1072,8 +1390,8 @@ export default function PortfolioDeck({
         className={`deck ${pretendard.variable} ${deckMono.variable} ${pretendard.className} flex w-full flex-col items-center gap-[8mm] overflow-x-auto bg-[#EDECE8] p-[8mm]`}
       >
         <ProfilePage />
-        <TimelinePage pageOf={pageOf} />
-        {PROJECTS.map((project) => {
+        <TimelinePage pageOf={pageOf} timeline={timeline} />
+        {projects.map((project) => {
           // 순서: 개요 → 전체 아키텍처 → 기술 선택 → 담당 역할 → 문제 해결 → 상세.
           // 기술 선택이 담당보다 앞입니다 — 담당 줄이 기술 이름을 달고 있어서,
           // 왜 그 기술인지를 먼저 읽어야 담당 줄이 그대로 읽힙니다.
@@ -1083,7 +1401,7 @@ export default function PortfolioDeck({
           const rest = images.filter((image) => !image.isArchitecture);
           return (
             <Fragment key={project.name}>
-              <ProjectSummaryPage project={project} />
+              <ProjectSummaryPage project={project} paper={paper} />
               {arch.map((image) => (
                 <ImagePage
                   key={image.vector?.src ?? image.src}
@@ -1093,7 +1411,7 @@ export default function PortfolioDeck({
                 />
               ))}
               {!inlineTech(project) && <ProjectTechPage project={project} />}
-              <ProjectOwnershipPage project={project} />
+              {project.showOwnershipPage !== false && <ProjectOwnershipPage project={project} />}
               {/* 담당 범위 도면은 「주요 업무 및 담당 역할」 바로 뒤입니다 —
                   같은 것을 글과 그림으로 말하므로 떨어뜨리면 짝이 끊깁니다. */}
               {rest.map((image) => (
@@ -1117,9 +1435,9 @@ export default function PortfolioDeck({
         })}
         {/* Skills·AI 활용·학력은 찾아보는 자료지 설득하는 자료가 아니라 뒤에 둡니다 —
             앞에 두면 프로젝트가 7쪽에서야 시작하고, 제일 센 장이 그만큼 밀립니다. */}
-        <SkillsPage groups={SKILL_GROUPS.slice(0, 2)} part={1} />
-        <SkillsPage groups={SKILL_GROUPS.slice(2)} part={2} />
-        <AiPracticePage paper={paper} />
+        <SkillsPage groups={skillGroups.slice(0, 2)} part={1} />
+        <SkillsPage groups={skillGroups.slice(2)} part={2} />
+        <AiPracticePage paper={paper} blocks={aiPractice} />
         <CredentialsPage />
       </div>
     </>

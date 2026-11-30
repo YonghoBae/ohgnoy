@@ -1,6 +1,5 @@
-// A4 가로 덱용 데이터. 출처: 노션 「포트폴리오」(배용호 · Backend / AI Agent)와
-// 「디자이너 포트폴리오 : Designer Portfolio」의 최근 수행 프로젝트 DB · Skiis DB.
-// 웹 세로판은 ../portfolio/data.ts 를 따로 씁니다.
+// 포트폴리오 덱 데이터 — 이 파일이 포트폴리오의 정본입니다(노션은 더 쓰지 않음).
+// 처음에는 노션 「디자이너 포트폴리오」에서 옮겨 왔습니다. 문장 근거는 docs/portfolio-sources.md.
 //
 // 문체 규칙 — 덱 본문은 전부 개조식입니다. 노션 원문이 개조식이고, 같은 폭에
 // 서술형 완성문의 두 배가 들어갑니다. 존댓말 완성문으로 풀어 쓰면 지면이
@@ -21,12 +20,11 @@ export const PROFILE = {
    *  이력서가 블로그 도메인 뒤에 `/portfolio-pdf` 를 붙여 두어 404 였습니다. */
   portfolio: 'ohgnoy.vercel.app/portfolio-pdf',
   portfolioUrl: 'https://ohgnoy.vercel.app/portfolio-pdf',
-  // 표지 첫 줄은 태도, 바로 아래 `summary`가 성과입니다 — 한때 첫 줄도 성과로
-  // 바꿨다가(e186d4e) 같은 말을 두 번 하게 되어 되돌렸습니다. 수치는 summary에
-  // 다 있으니 첫 줄까지 성과로 쓸 자리가 없습니다.
-  lead: '약점을 숨기지 않고 정면으로 부딪힙니다.',
+  // 표지 소개: 2026-10-15 사용자 합의 문구. 백엔드 중심 소개와 관심 분야를 담고,
+  // 프로젝트의 세부 성과는 뒤에서 설명합니다.
+  lead: '새로운 개념을 익히고 실제 개발에 적용하는 백엔드 개발자입니다.',
   summary:
-    '사내 LLM Wiki · GitHub 저장소 분석 에이전트 · 홈서버 장애 관제를 설계·구현했습니다. 위키 각주 616개를 원문과 대조해 기계로 판정했고, 프롬프트 개선을 시나리오 38종 · 228회 A/B로 재서 통과율이 11%로 회귀한 판본을 배포 전에 걸러냈습니다.',
+    '사내 문서를 위키로 정리하는 서비스와 GitHub 저장소 분석 서비스를 개발하며, AI 기능을 백엔드와 연결하는 일을 해 왔습니다. 특히 에이전트가 필요한 도구와 정보를 활용해 작업할 수 있도록 주변 환경인 하네스를 구성하는 데 관심이 많습니다. 코딩 에이전트를 활용하는 개발 과정에서도 작업 맥락과 검증 기준을 구성하며 이러한 관심을 실제로 적용하고 있습니다.',
 };
 
 // ----------------------------------------------------------------------------
@@ -51,7 +49,7 @@ export const TIMELINE: {
     project: 'AJT',
     title: 'AJT: 사내 LLM Wiki 및 일정 관리',
     period: '2026.07 ~ 08',
-    meta: 'SSAFY 팀 프로젝트 · 6인 · AI 파트',
+    meta: 'SSAFY 팀 프로젝트 · 6인 · 백엔드·에이전트 담당',
     note: '흩어진 사내 문서를 위키로 재구성하고, 권한 범위 안에서 챗봇으로 답하는 사내 지식 시스템',
   },
   {
@@ -77,7 +75,7 @@ export const TIMELINE: {
   {
     project: 'Leafy',
     title: 'Leafy: AI 정서 케어 · AR 멀티플레이',
-    period: '2025.03 ~ 11',
+    period: '2024.09 ~ 2025.12',
     meta: '3인 팀 · 팀장 · 백엔드와 AI 파이프라인',
     note: '1인 가구가 AR 반려식물과 대화하며 감정을 나누고, AI가 그 기록을 정리해 주는 정서 교감 앱',
   },
@@ -107,7 +105,7 @@ export type DeckImage = {
    * 캔버스 크기는 여기 적지 않습니다 — page.tsx가 빌드 시 HTML에서 읽습니다.
    * 도판을 잘라낼 때마다 두 곳을 맞춰야 하는 중복이 되기 때문입니다.
    */
-  vector?: { src: string };
+  vector?: { src: string; fullPage?: boolean };
   /**
    * 전체 구조를 보여주는 도판. 프로젝트 요약 다음, 담당 범위 앞에 놓입니다.
    * 캡션 문자열로 추측하지 않고 여기서 지정합니다.
@@ -130,6 +128,17 @@ export type DeckProject = {
    * 출처: 각 프로젝트의 시스템정의서·요구사항정의서.
    */
   oneLiner: string;
+  /** 목적·기능표를 유지하는 개요 양식을 승인한 프로젝트에만 적용합니다. */
+  overviewLayout?: 'rows';
+  /** 개요 검토에서 확정한 요약 문구. 상세 역할·기능 설명과 분리해 관리합니다. */
+  overview?: {
+    subtitle: string;
+    service: string[];
+    period: string;
+    team: string;
+    contributions: string[];
+    features: string[];
+  };
   /**
    * 주요 기능. **서비스가 무엇을 하는가**이지 내가 무엇을 했는가가 아닙니다 —
    * 개요에 담당·성과를 섞으면 프로젝트 소개가 아니라 자기 소개가 됩니다.
@@ -160,16 +169,14 @@ export type DeckProject = {
    * 도판의 «진한 테두리 = 본인 담당» 표시와 이름을 맞춰 둡니다.
    */
   contribution: string[];
+  /** 역할을 개요·아키텍처에 통합한 프로젝트는 별도 담당 역할 장을 생략합니다. */
+  showOwnershipPage?: boolean;
   /**
    * 주요 기술과 «왜 그걸 골랐는지». 이유를 근거로 댈 수 없는 기술은 여기 넣지 않고
    * `stack` 칩으로만 둡니다 — 고른 이유를 지어내면 면접에서 되돌아옵니다.
    */
-  /**
-   * 기술 선택. 한 줄에 «고를 때의 요구»와 «기각한 대안»만 담습니다 — 대안 비교가
-   * 「왜 굳이 이걸」에 답하는 부분이고, 치른 비용까지 칸을 따로 두면 행마다 성격이
-   * 섞여(포기한 것 / 추가로 한 일) 칸 이름부터 애매해집니다. 한계는 `detail`에.
-   */
-  techChoices: { name: string; why: string }[];
+  /** condition이 있으면 필요한 조건과 선택 이유·적용을 별도 열로 표시합니다. */
+  techChoices: { name: string; condition?: string; why: string }[];
   /**
    * 문제 해결. 한 건이 한 페이지이고, 페이지 안은 문제 → 원인 → 해결 → 결과
    * 네 소제목으로 고정입니다. 줄 수 제한을 두지 않는 것이 이 양식의 요점 —
@@ -177,6 +184,8 @@ export type DeckProject = {
    */
   problems: {
     title: string;
+    /** 페이지별 검토를 마친 라벨·본문 행 레이아웃. */
+    layout?: 'rows';
     problem: string[];
     cause: string[];
     solution: string[];
@@ -192,15 +201,34 @@ export type DeckProject = {
 export const PROJECTS: DeckProject[] = [
   {
     name: 'AJT',
+    showOwnershipPage: false,
     subtitle: '사내 LLM Wiki 및 일정 관리',
     period: '2026.07 ~ 2026.08',
     team: 'SSAFY 팀 프로젝트 · 6인',
-    role: 'AI 파트',
+    role: '백엔드 · 에이전트',
     repo: 'github.com/YonghoBae/ajt-llm-wiki',
     summary:
-      '편집 에이전트 런타임 · 문서 파싱 파이프라인 · 권한 기반 챗봇 담당. 에이전트 동작에 걸린 백엔드·프론트 수정까지 직접 처리.',
+      '백엔드 설계·개발 및 deepagents 기반 에이전트 하네스 구축.',
     oneLiner:
       '사내에 흩어진 공지·규정·인수인계 문서를 LLM Wiki로 재구성하고, 권한 범위 안에서 챗봇으로 묻고 답하는 사내 지식 시스템',
+    overview: {
+      subtitle: '사내 문서와 일정을 관리하는 지식 시스템',
+      service: [
+        '문서를 업로드하면 에이전트가 위키를 생성·수정하고,',
+        '사용자는 권한에 맞는 위키·일정을 조회하거나 챗봇에 질문하는 서비스',
+      ],
+      period: '2026.07~08',
+      team: '6인 팀',
+      contributions: [
+        '전체 백엔드 공동 설계와 기능 개발',
+        'deepagents 기반 에이전트 실행 환경·도구 구성 및 사내 부서 권한 모델 적용',
+      ],
+      features: [
+        '원본문서 기반 위키 생성·수정 및 문서·위키 간 관계 관리',
+        '권한 범위 내 위키·일정 조회와 출처를 제공하는 질의응답',
+        '일정 문서에서 초안 추출 및 관리자 승인 후 공개',
+      ],
+    },
     features: [
       {
         name: '문서 업로드와 추출',
@@ -234,12 +262,12 @@ export const PROJECTS: DeckProject[] = [
     ],
     purposeSource: '요구사항정의서 v2.24 「1. 문서 목적」·「2. 프로젝트 개요」',
     teamMakeup: [
-      '2026.07.07 ~ 08.11 (약 5주) · SSAFY 2학기 자율 프로젝트',
-      '6인 팀 · 본인은 AI 파트',
-      '에이전트 동작에 걸린 백엔드·프론트 수정까지 직접 처리',
+      '2026.07.07 ~ 08.11 (약 5주) · SSAFY 2학기 공통 프로젝트',
+      '6인 팀 · 백엔드·에이전트 담당',
     ],
     contribution: [
-      '**위키 편집 에이전트** — deepagents(LangChain) 런타임에 MCP로 도구 연결 · 도구 계층을 별도 프로세스에서 in-process로 전환',
+      '**백엔드 설계·개발** — 전체 백엔드 공동 설계와 기능 구현',
+      '**에이전트 하네스 구축** — deepagents(LangChain) 기반 실행 환경과 도구 계층 구성 · MCP 도구 연결 · 별도 프로세스에서 in-process로 전환',
       '**문서 파싱과 일정 추출** — PDF는 PyMuPDF · DOCX는 python-docx · XLSX는 openpyxl, 스캔본은 Gemini 비전 OCR · 문서에서 일정 초안을 뽑아 조회 API로 제공',
       '**열람 권한** — 오픈소스의 개인 vault 권한 모델을 사내 부서 권한으로 교체 · 권한이 같은 위키끼리 한 공간(scope)으로 묶어 본문 링크가 범위를 넘지 못하게 함',
       '**질의응답 챗봇** — 권한 범위 안의 위키·일정에만 답하고 출처를 함께 반환',
@@ -248,89 +276,70 @@ export const PROJECTS: DeckProject[] = [
     ],
     techChoices: [
       {
-        name: '자율형 에이전트 구조',
-        why: '문서 상태에 따라 생성·수정·병합·삭제로 할 일이 갈려 분기를 미리 정할 수 없음 — 고정 워크플로우 대신 도구만 열어 두고 순서는 에이전트가 정하게 함',
+        name: 'LLM Wiki',
+        condition: '여러 문서에 흩어진 같은 주제와 변경 내용을 함께 관리할 필요',
+        why: 'LLM이 원본문서를 주제별 위키로 재구성하고, 위키·원문 관계를 그래프 형태로 관리하며 기존 지식을 갱신',
       },
       {
-        name: 'deepagents · MCP',
-        why: '에이전트 런타임(도구 등록·대화 상태·재시도)을 5주에 직접 만들 수 없음 — Apache 2.0 구현을 기반으로 쓰고, 손댈 곳을 권한 모델 한 곳으로 좁힘',
+        name: '도구 기반 에이전트\ndeepagents 하네스',
+        condition: '문서·위키 상태에 따라 필요한 작업과 순서가 달라짐',
+        why: '조회·편집·검증 도구를 에이전트가 조합하도록 구성하고, deepagents 실행 기반을 사내 권한·업무 도구에 맞춤',
       },
       {
-        name: 'Spring Boot',
-        why: '문서 하나가 위키 여러 건·카테고리·관계를 한 번에 바꾸고 부서별 열람 권한이 걸림 — 쓰기를 파이썬에 두면 트랜잭션·권한을 직접 조립해야 해 자바로 가름 (`@Transactional`·Spring Security)',
+        name: 'Spring Boot에\n데이터 처리 통합',
+        condition: '여러 데이터의 일관된 변경과 부서별 권한 검증이 필요',
+        why: '데이터 변경·트랜잭션·권한 처리는 Spring Boot에 모으고, AI 서버는 문서 처리와 에이전트 실행을 담당',
       },
       {
-        name: '한국어 검색 색인 2-gram',
-        why: '한국어는 공백으로 끊으면 조사가 붙어 색인이 어긋남(「연차」로 「연차를」이 안 걸림) — 색인 방식 8가지를 재서 2글자 n-gram으로. 어절 단위로 묶으려던 원래 설계는 측정이 뒤집었다',
+        name: 'PostgreSQL\npg_bigm',
+        condition: '조사가 붙은 한국어 표현도 찾을 수 있는 본문 검색이 필요',
+        why: 'pg_bigm의 2글자 단위 색인을 사용하고, 위키 본문에서 재생성 가능한 파생 색인으로 관리',
       },
     ],
     problems: [
       {
-        title: '원본 문서의 타이포그래피 함정을 찾아 40턴 → 12턴',
+        title: '근거 위치와 인용문 일치를 분리한 위키 각주 검증',
+        layout: 'rows',
         problem: [
-          '문서 하나를 위키로 바꾸는 작업이 **4회 연속 실패** — 매번 모델 호출 한도에 걸려 중단, 비용 **$11**',
+          '같은 문서의 위키 변환이 4회 연속 실패하고, 각주 수정이 반복돼 실행 턴 상한에서 중단',
         ],
         cause: [
-          '원본 문서에 곧은·굽은 따옴표와 `*Established*` 같은 **마크다운 문법이 섞여 있었음**',
-          '원문을 그대로 인용해도 이 차이 때문에 검사기가 **불일치로 판정**',
+          '근거 문서·위치를 확인해야 하는데, 따옴표·강조 표기 차이도 실패로 처리',
+          '경고만 남은 상태에서도 에이전트가 수정을 반복',
         ],
         solution: [
-          '대조하기 전에 따옴표를 한 종류로 통일하고 마크다운 강조를 벗겨내는 **정규화**를 넣음',
-          '비싼 재실행을 돌리기 전에, 실패했던 5건이 정규화 후 전부 매치되는지 스크립트로 먼저 확인',
-          '글자까지 같은지는 경고로, 그 위치가 실제로 있는지는 오류로 — 요구사항이 요구한 건 근거의 **존재**였음',
-          '프롬프트에 「안 없어지면 넘어가라」고 적어도 안 지켜짐 → **검사 도구가 뱉는 문구**에 「오류 0건이면 끝」을 박아 넣음',
+          '따옴표·강조 표기를 정규화하고, 기존 불일치 5건을 먼저 재검증',
+          '근거 위치가 없으면 오류, 인용문 표현 차이는 경고로 판정 기준을 분리',
+          '검사 도구의 응답에 ‘오류가 없으면 작업 완료’라는 종료 조건을 명시',
         ],
         result: [
-          '같은 문서가 **3분 54초**에 성공 — 모델 호출 **40턴 → 12턴**',
-          '완성된 위키의 각주 50개를 원문과 대조 — **43개(86%)**가 글자까지 일치',
-          '나머지 7개도 지어낸 것이 아니라 떨어져 있는 두 문장을 이어 붙인 것',
+          '동일 문서 1회 재실행에서 변환 완료 · 40→12턴, 3분 54초',
+          '정규화 후 원문 일치 43/50건 · 나머지 7건은 원문 여러 문장의 조합',
         ],
         source:
           'ai/docs/findings/2026-08-02-wiki-e2e-stability-test.md §2-3 · 2026-08-03-live-stack-verification.md §1',
       },
       {
-        title: '위키 각주 616개를 기계 검증하고, 챗봇 출처는 서버가 확정',
+        title: '한국어 검색의 색인·질의 방식 비교',
+        layout: 'rows',
         problem: [
-          '모델이 쓴 위키는 문장이 그럴듯해도 그 근거가 원문에 실제로 있는지는 알 수 없음',
-          '출처를 사람이 일일이 확인해야 한다면 사내 지식으로 쓸 수 없음',
+          'AI 작업용 검색에서 ‘연차’로 조사·어미가 붙은 ‘연차를’ 포함 문서를 찾지 못함',
         ],
         cause: [
-          '기반 오픈소스의 검사는 인용된 **파일이 있는지만** 봄 — 내용이 달라도 통과',
-          '챗봇은 어느 자료를 썼는지를 모델의 말 그대로 저장 — 모델이 제목을 바꿔 써도 그대로 남음',
+          'SQLite FTS5의 공백 단위 색인은 ‘연차’와 ‘연차를’을 서로 다른 단어로 처리',
+          '3글자 단위 색인도 ‘연차·이월’ 같은 두 글자 핵심어를 놓침',
         ],
         solution: [
-          '**위키** — 각주가 가리키는 위치의 원문을 꺼내 글자까지 대조하는 검사를 추가',
-          '**챗봇** — 모델이 신고한 출처를 버리고, 서버가 실제로 넘겨준 자료 목록으로 교체',
+          '합성 한국어 문서 100장·질의 40개로 색인·질의 조합 8가지를 비교',
+          '2글자 분해·OR 질의를 채택하고, 색인과 검색어에 같은 전처리를 적용',
+          '어절별 묶음 검색은 재현율이 0.60에서 0.57로 낮아져 채택하지 않음',
         ],
         result: [
-          '문서 12건의 **각주 616개 전부** 위치가 확인되고, **613개**는 원문과 글자까지 일치',
-          '챗봇은 지어낸 출처를 낼 수 없게 됨 — 다만 **안 본 자료를 봤다고 하는 것**은 못 막음',
-          '기계로 검증되는 곳(위키 각주)과 모델의 말에 기대는 곳(챗봇 출처)을 나눠 문서에 남김',
+          'SQLite 비교 실험에서 상위 5건 재현율 0.33→0.60',
+          '검색 결과가 없는 질의는 40개 중 26개에서 7개로 감소',
+          '색인·질의 전처리와 조사 결합어 검색을 검사하는 회귀 테스트 추가',
         ],
-        source: '요구사항정의서 FR-QNA-006·007 · docs/ai-handoff.md',
-      },
-      {
-        title: '한국어가 조용히 깨지던 세 곳을 측정으로 특정',
-        problem: [
-          '기반 오픈소스가 영어를 전제로 만들어져, 한국어에서는 **오류 없이 조용히 틀린 답**을 냄',
-          '예외가 안 나니 재보기 전에는 무엇이 깨졌는지조차 알 수 없었음',
-        ],
-        cause: [
-          '**검색** — 띄어쓰기로 잘라 색인하니 "연차"로 검색해도 "연차를"이 안 걸림',
-          '**토큰 계산** — 한국어를 1/4로 세어 긴 결과를 잘라내는 처리가 발동하지 않음',
-          '**파일명** — 자모를 푸느냐 합치느냐로 다른 문자열이라 한글 파일 각주가 해석 안 됨',
-        ],
-        solution: [
-          '고칠 방법을 고르기 전에, 한국어 위키 100장과 질의 40개로 **색인 방식 8가지를 실제로 재봄**',
-          '**2글자씩 잘라 색인**하는 방식을 채택 — 3글자는 연차·이월·승인 같은 두 글자 핵심어를 통째로 놓침',
-          '어절 단위로 묶으려던 원래 설계는 재보고 폐기 — 오히려 **0.60 → 0.57**로 나빠졌음',
-          '토큰 계산은 실제 토큰 수를 쓰도록 고치고, 파일명은 한 방식으로 통일해 저장·조회',
-        ],
-        result: [
-          '상위 5건 재현율 **0.33 → 0.60** — 0건이던 질의가 40개 중 **26 → 7개**',
-          '질의를 두 집합으로 나눠 0.60 / 0.55 로 재확인하고, 회귀 테스트로 값을 고정',
-        ],
-        source: 'ai/experiments/INDEX.md · corpus-ko/README.md',
+        source: 'ai/experiments/INDEX.md:313-356 · ai/experiments/corpus-ko/README.md · evaluate_sqlite.py · ai/tests/mcp/test_korean_search.py',
       },
     ],
     stack: ['Python', 'FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'PostgreSQL', 'React', 'Jenkins', 'Docker', 'LangSmith'],
@@ -339,26 +348,27 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/ajt-architecture.png',
         vector: {
           src: '/portfolio/diagrams/ajt-architecture.html',
+          fullPage: true,
         },
-        caption: '런타임 아키텍처',
+        caption: '시스템 아키텍처',
         isArchitecture: true,
-        note: '진한 테두리 = 본인 담당 · ①②③ = 핵심 성과 위치',
       },
       {
         src: '/portfolio/ajt-verification-path.png',
         vector: {
           src: '/portfolio/diagrams/ajt-verification-path.html',
+          fullPage: true,
         },
-        caption: '근거 검증 경로 — 담당 범위',
-        note: '진한 테두리 = 본인 담당 · 「각주 616개 중 613개 일치」가 나온 경로',
+        caption: '챗봇 출처·권한 검증',
       },
     ],
   },
   {
     name: 'AI 기반 홈서버 장애 관제',
+    overviewLayout: 'rows',
     subtitle: '메트릭·로그를 스스로 조회하는 관제 에이전트',
     period: '2025.11 ~ 운영 중',
-    team: '개인 프로젝트 · 1인',
+    team: '1인 개인 프로젝트',
     role: '풀스택 · DevOps',
     repo: 'github.com/YonghoBae/monitoring-agent',
     summary:
@@ -379,7 +389,7 @@ export const PROJECTS: DeckProject[] = [
       {
         name: '승인 워크플로',
         detail:
-          '조치가 필요해도 직접 실행하지 않고 확인을 요청 · 허가된 명령 패턴만 실행',
+          'Playbook의 AUTO 조치만 자동 실행하고, 승인 대상은 Discord 확인 후 실행',
       },
       {
         name: '과거 사례 학습',
@@ -403,13 +413,13 @@ export const PROJECTS: DeckProject[] = [
       '실행 환경(온프레미스 홈서버) 자체도 본인이 구축·운영',
     ],
     contribution: [
-      '**장애 분석 에이전트** — Spring AI ReAct(Gemini 2.5-flash) · 근거가 부족하면 다시 조사하는 Reflection 루프',
-      '**알람 수신과 재검증** — Alertmanager 웹훅을 받아 알람 유효성을 다시 확인하는 파이프라인',
-      '**관측 데이터 조회 도구** — Prometheus 메트릭·Loki 로그를 에이전트가 직접 조회',
-      '**과거 사례 검색(RAG)** — PGVector에 적재, 임베딩은 Ollama all-minilm 로컬 실행',
-      '**승인 워크플로** — Discord 봇(JDA) · 상태를 바꾸는 조치는 승인 후에만 실행',
-      '**품질 자동 채점과 회귀 측정** — G-Eval 방식 Judge 모델 4차원 채점 · 시나리오 38종으로 프롬프트 A/B',
-      '**운영 환경 구축** — 온프레미스 홈서버 컨테이너 27종, Nginx 리버스 프록시·HTTPS · Docker 멀티스테이지 + GitHub Actions',
+      '**장애 분석·재조사 루프**를 Spring AI ReAct(Gemini 2.5-flash)와 Reflection으로 구현',
+      'Alertmanager 웹훅 수신부터 알람 유효성 재검증까지 처리하는 파이프라인 구축',
+      '에이전트가 Prometheus 메트릭과 Loki 로그를 직접 조회하는 도구 구현',
+      'PGVector에 과거 사례를 적재하고 Ollama all-minilm 로컬 임베딩으로 RAG 검색 구성',
+      'Discord 봇(JDA)과 **실행 계층** 연동. Playbook의 AUTO 조치만 자동 실행하고 승인 대상은 확인 후 실행',
+      'G-Eval 방식 Judge의 4차원 채점과 장애 시나리오 38종의 **프롬프트 A/B 평가** 구성',
+      '홈서버 컨테이너 27종 운영과 Nginx·HTTPS 구성, Docker 멀티스테이지·GitHub Actions 배포 구축',
     ],
     techChoices: [
       {
@@ -436,49 +446,51 @@ export const PROJECTS: DeckProject[] = [
     problems: [
       {
         title: '조사하지 않고 되묻던 에이전트를 자율 분석으로',
+        layout: 'rows',
         problem: [
-          '"서버 상태 어때?"에 **조사 대신 세 가지를 되물음** — 어떤 서버인지, 알람이 있는지, 더 알려달라고',
-          '`verify_alert`·`query_prometheus`를 부르면 즉시 아는 것을 사람에게 묻고 있었음',
+          '"서버 상태 어때?"에 조사하지 않고 서버 종류·알람 유무·추가 정보를 되물음',
+          'verify_alert·query_prometheus로 조회할 수 있는 정보를 사람에게 묻고 있었음',
         ],
         cause: [
-          'RLHF 정렬 편향 — 「불확실하면 질문하는」 응답이 높은 점수를 받도록 학습된 모델의 기본 성향',
+          '불확실할 때 질문하는 응답을 선호하는 모델의 성향을 원인으로 판단',
           '기존 프롬프트의 「근거가 불충분하면 질문해서 보완해」가 그 편향을 오히려 강화',
-          '역할 프레이밍 부재 — 누구로서 무엇을 하는지가 없으면 기본 대화 상대 모드로 동작',
+          '역할과 수행할 일을 명시하지 않아 기본 대화 상대처럼 동작',
         ],
         solution: [
-          '"질문하지 마"를 붙이는 대신 OpenAI 가이드의 **Tool-Over-Ask**(묻기 전에 도구를)를 검토',
-          "원인 셋에 각각 대응 — 역할을 '1차 대응자'로 정의, 묻기 전에 조회하도록 지시, 관측값 2~3개가 맞아떨어지면 결론을 내도록 종료 기준을 명시",
+          'OpenAI 가이드의 Tool-Over-Ask를 검토해, 묻기 전에 도구로 조회하도록 지시',
+          "역할을 '1차 대응자'로 정의하고 조회를 우선하도록 지시. 관측값 2~3개가 일치하면 결론을 내도록 종료 기준 명시",
         ],
         result: [
-          '같은 질문에 **되묻지 않고** `verify_alert`·`query_prometheus`를 먼저 호출한 뒤 답함',
+          '같은 질문에 되묻지 않고 verify_alert·query_prometheus를 먼저 호출한 뒤 답함',
           'CPU 12% · 메모리 58% · 디스크 43% 처럼 수집한 근거를 붙여 판정',
           '프롬프트 변경의 효과는 이후 감이 아니라 평가 하네스로 판본 간 비교 (다음 장)',
         ],
         source: 'docs/04-프롬프트-엔지니어링.md',
       },
       {
-        title: '개선했다고 생각한 프롬프트의 회귀를 A/B로 적발',
+        title: '동일 조건 평가로 프롬프트 저하를 확인하고 운영 기본값 복원',
+        layout: 'rows',
         problem: [
           '분석 결과가 자연스러운 문장인지만으로는 품질을 판단할 수 없음',
-          '프롬프트를 바꿔도 좋아졌는지 나빠졌는지 말할 근거가 없었음',
+          '개선안 v2를 운영에 적용했지만 기존 v1보다 나은지 같은 조건에서 비교하지 못했음',
         ],
         cause: [
           '근거 사용 여부·도구 사용 적절성·실행 가능성·안전 범위 준수를 각각 볼 기준이 없었음',
           '재현 가능한 입력이 없어 같은 조건으로 다시 돌릴 수도 없었음',
         ],
         solution: [
-          '응답 확신도(PPL)는 상용 API가 토큰 확률을 안 줘 기각 → G-Eval 4차원 자동 채점',
-          '고정 장애 시나리오 **38종**에 정답 기준을 YAML로 정의 (`must_check`·`forbidden_actions`)',
-          'Judge는 평가 대상보다 큰 별도 모델로 분리(temperature 0) — 자기 채점 편향 차단',
-      '채점기를 직접 만든 이상 그 점수만으로는 순환논증이라, 판본을 가린 사람 채점 시트를 실행마다 같이 뽑게 해 둠 (표본 15건)',
-          '프롬프트 두 판본을 3회씩 돌려 228회를 비교',
+          '고정 관측 데이터와 장애 시나리오 38종에 정답·금지 행동·최소 점수를 YAML로 정의',
+          '자기 채점 편향을 줄이기 위해 Judge를 별도 모델로 분리하고 temperature 0으로 고정',
+          '결론 없이 조사 계획만 말한 응답을 실패로 처리하도록 채점 기준 보정',
+          '두 판본을 시나리오별 3회씩 총 228건 단위로 비교. 인프라 실패는 재시도 후 통계에서 제외',
+          '블라인드 사람 채점 시트도 출력하도록 구성했으나 실제 사람 채점은 미실시',
         ],
         result: [
-          '개선안 통과율 **66% → 11%** 붕괴 — 도구 호출이 8.1 → 3.1회로 줄고 실행 가능성이 3.2로',
-          '운영 프롬프트를 되돌리고 다시 써서 기준선 수준으로 회복 — 같은 실행에서 64%, 기준선 65%',
-          '배포 전 회귀 측정을 상시 절차로 정착',
+          '보정한 채점 기준에서 통과율 **v1 66% · v2 11%**로 운영 중이던 v2의 성능 저하 확인',
+          '후속 v3는 v1과 통과율이 비슷했지만(65%·64%), 도구 호출은 22% 증가',
+          '통과율과 호출 비용을 근거로 **v1을 운영 기본값으로 복원**하고 v3 채택 보류',
         ],
-        source: 'docs/EVAL.md · docs/06-에이전트-성능-평가.md',
+        source: 'docs/EVAL.md · commits 8a5bc16, c87d322 · 07-interview-prep.md 「홈서버 관제 — 프롬프트」의 서버 평가 요약 대조 기록',
       },
     ],
     stack: ['Java 21', 'Spring Boot', 'Spring AI', 'PGVector', 'Prometheus', 'Loki', 'Grafana', 'Docker', 'GitHub Actions'],
@@ -487,15 +499,16 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/monitoring-architecture.png',
         vector: {
           src: '/portfolio/diagrams/monitoring-architecture.html',
+          fullPage: true,
         },
-        caption: '전체 시스템 아키텍처',
+        caption: '시스템 아키텍처',
         isArchitecture: true,
-        note: '알림 → 자체 조회 → 판정 → 승인 → Discord 보고',
       },
       {
         src: '/portfolio/monitoring-agent-pipeline.png',
         vector: {
           src: '/portfolio/diagrams/monitoring-agent-pipeline.html',
+          fullPage: true,
         },
         caption: '장애 분석 파이프라인 상세',
         note: 'ReAct 루프가 도구를 골라 원인을 좁힌다',
@@ -504,6 +517,7 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/homeserver-infrastructure.png',
         vector: {
           src: '/portfolio/diagrams/homeserver-infrastructure.html',
+          fullPage: true,
         },
         caption: '실행 환경: 온프레미스 홈서버 인프라',
         note: '컨테이너 27종 상시 가동 · 수집기 CPU 41.7% → 1~2%',
@@ -512,6 +526,7 @@ export const PROJECTS: DeckProject[] = [
   },
   {
     name: 'AgentHub',
+    overviewLayout: 'rows',
     subtitle: 'GitHub 저장소 분석 에이전트',
     period: '2026.05 ~ 2026.07',
     team: 'SSAFY 팀 프로젝트 · 2인',
@@ -555,13 +570,13 @@ export const PROJECTS: DeckProject[] = [
       '산출물 문서 11종과 검토 하네스, 저장소 수집 배치·분석 연동도 본인',
     ],
     contribution: [
-      '**저장소 분석 파이프라인** — LangGraph 10단계 · 단계마다 중단 분기와 상태를 그래프 정의에 둠',
-      '**코드 구조 색인** — tree-sitter로 함수·클래스를 뽑고 Personalized PageRank로 중요도 (NetworkX 없이 직접)',
-      '**근거 검증 계층** — 파일 경로·행 범위·원문 해시를 대조해 주장마다 근거를 붙임',
-      '**작업 큐와 캐시** — 브로커 없이 PostgreSQL `FOR UPDATE SKIP LOCKED` · 분석 결과 캐시와 동일 요청 중복 제어',
-      '**수집 배치와 연동** — Spring Batch 저장소 수집(외부 서비스·GitHub API 이중 경로) · 비동기 분석 트리거와 콜백 수신',
-      '**산출물 문서 11종과 검토 하네스** — 판정은 JSON 스키마 5종, 기준은 판본 붙은 정책 파일',
-      '**전체 아키텍처 설계와 팀 기술 의사결정 주도**',
+      'LangGraph **10단계 분석 파이프라인**을 구성하고 단계별 상태와 중단 분기 정의',
+      'tree-sitter로 함수·클래스를 추출하고 Personalized PageRank 중요도 계산을 NetworkX 없이 구현',
+      '파일 경로·행 범위·원문 해시를 대조해 주장별 근거를 검증하는 계층 구현',
+      'PostgreSQL FOR UPDATE SKIP LOCKED로 **작업 큐**를 구성하고 결과 캐시와 동일 요청 중복 제어',
+      '외부 서비스·GitHub API 이중 경로의 Spring Batch 수집과 비동기 분석 트리거·콜백 연동',
+      '산출물 문서 11종 작성과 **검토 하네스 구축**. JSON 스키마 5종과 판본을 관리하는 정책 파일로 검토 구성',
+      '전체 아키텍처 설계와 팀 기술 의사결정 주도',
     ],
     techChoices: [
       {
@@ -584,18 +599,19 @@ export const PROJECTS: DeckProject[] = [
     problems: [
       {
         title: '모든 결과가 대체 문구였던 파이프라인을 실제로 동작하게',
+        layout: 'rows',
         problem: [
-          '저장소 2곳으로 돌린 결과가 **완료로 끝나는데** 8개 영역 문구와 보고서 11개 섹션이 전부 같음',
-          '근거 식별자가 모두 `fallback-ref-*` — **모델이 한 번도 호출되지 않았음**',
+          '저장소 2곳의 분석이 완료로 끝나지만 8개 영역 문구와 보고서 11개 섹션이 전부 같음',
+          '근거 식별자는 모두 fallback-ref-*이고, 모델은 한 번도 호출되지 않았음',
         ],
         cause: [
-          '저장소 구조를 넘겨야 할 자리를 **어느 단계도 채우지 않음** — 분석이 빈 지도로 시작',
-          '에이전트가 파일을 하나씩 열어보며 찾아다니다 **128K 한도를 넘겨** 호출이 실패',
-          '그나마 실린 파일도 `package.json` 같은 설정뿐 — **소스는 한 건도 안 실림**',
+          '저장소 구조를 전달하는 입력이 어느 단계에서도 채워지지 않아 빈 구조 지도로 분석 시작',
+          '에이전트가 파일을 하나씩 탐색하다 128K 한도를 넘겨 호출 실패',
+          '입력에 package.json 같은 설정 파일만 포함되고 소스 코드는 누락',
         ],
         solution: [
           '구조를 넘기는 자리를 채우고, 설정 파일은 최대 3건까지만 싣도록 소스와 분리',
-          '**찾아다니는 방식을 걷어냄** — 중요도 순으로 고른 파일을 미리 실어 한 번에 호출',
+          '개별 파일 탐색을 중요도 순으로 고른 파일을 미리 실어 한 번에 호출하는 방식으로 변경',
           '도구 결과 상한 축소(파일 읽기 20,000 → 8,000자), 호출량 초과 시 20·40·60초 재시도',
           '대체 경로는 남기되 확인됨 상태를 가질 수 없게 테스트로 고정',
         ],
@@ -603,29 +619,30 @@ export const PROJECTS: DeckProject[] = [
           '저장소 2곳 모두 확인된 영역 **0/8 → 5/8 · 8/8**',
           '전부 자리표시자였던 근거 참조 12건이 실제 참조 **16건 · 17건**으로',
           '보고서 본문 약 1,500자 → **7,532자 · 6,086자**',
-          '실행 시간 170초 → 75초 · 165초 — 빨랐던 게 아니라 아무 일도 안 하고 있었음',
+          '실행 시간은 170초에서 75초·165초로 변화. 기존 실행은 모델 호출이 없는 대체 결과였음',
         ],
         source: 'agenttrace/docs/analysis_pipeline_improvements.md',
       },
       {
         title: '2인 5주를 감당하려고 문서 검토를 도구로 돌림',
+        layout: 'rows',
         problem: [
-          '2인이 **5주**에 끝내야 하는데 산출물 문서가 **11종**',
+          '2인이 5주에 끝내야 하는데 산출물 문서가 11종',
           '문서와 코드가 어긋난 채로 개발하면 되돌리는 비용이 더 큼',
         ],
         cause: [
-          '사람이 매번 읽어 검토하면 **볼 때마다 지적이 달라지고** 무엇을 봤는지도 안 남음',
+          '사람이 매번 읽어 검토하면 볼 때마다 지적이 달라지고 무엇을 봤는지도 안 남음',
           '기준 없이 «잘 썼나»를 묻는 검토는 재현되지 않음',
         ],
         solution: [
           '검토 → 수정안 → 재검 → 사람 결정을 JSON 스키마 5종으로 규정',
           '평가 기준을 코드에서 떼어내 판본 붙은 정책 파일로 분리 — 최종 11판',
           '실행마다 기준·프롬프트 판본의 SHA-256을 manifest에 기록해 같은 판정을 다시 만들 수 있게',
-          '설계 문서의 영역·섹션 수를 코드 상수와 대조하는 테스트 — **문서만 고치면 깨짐**',
+          '설계 문서의 영역·섹션 수를 코드 상수와 대조하는 테스트로 불일치 확인',
         ],
         result: [
           '**실행 15회**의 입력·기준·지적·사람 결정이 전부 남아 판정 근거를 되짚을 수 있음',
-          '기준을 11판까지 고치며 같은 문서를 재검토 — 판정이 흔들리면 **기준이 바뀐 것**',
+          '기준을 11판까지 고치며 같은 문서를 재검토하고 판정 변화와 기준 변경 이력을 함께 추적',
         ],
         source: '_run/docs/harness/ (runs · policies · schemas)',
       },
@@ -636,6 +653,7 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/agenthub-analysis-pipeline.png',
         vector: {
           src: '/portfolio/diagrams/agenthub-analysis-pipeline.html',
+          fullPage: true,
         },
         caption: '저장소 분석 파이프라인 (1/2)',
         note: '진한 테두리 = 본인 담당 · 초록 = 정상 통과 · 붉은색 = 중단 · 점선 = 대체 경로',
@@ -645,6 +663,7 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/agenthub-evidence-verification.png',
         vector: {
           src: '/portfolio/diagrams/agenthub-evidence-verification.html',
+          fullPage: true,
         },
         caption: '근거 판정 경로 (2/2)',
         note: '모델은 위치만 말하고 판정은 코드가 합니다 — 확인됨 / 부분 확인 / 미확인 / 차단',
@@ -654,10 +673,11 @@ export const PROJECTS: DeckProject[] = [
   },
   {
     name: 'Leafy',
+    overviewLayout: 'rows',
     subtitle: 'AI 정서 케어 · AR 멀티플레이',
-    period: '2025.03 ~ 2025.11',
+    period: '2024.09 ~ 2025.12',
     team: '3인',
-    role: '팀장',
+    role: '팀장 · 백엔드·AI·AR',
     repo: 'github.com/InnerEcho/API',
     summary:
       '팀장으로 백엔드·AI 파이프라인·AR/실시간 클라이언트를 담당하고 배포 자동화를 구축.',
@@ -697,17 +717,17 @@ export const PROJECTS: DeckProject[] = [
     ],
     purposeSource: 'Leafy API readme 「Project Overview (HCI Perspective)」',
     teamMakeup: [
-      '2025.03 ~ 11 · 충북대 산학프로젝트 3인 (InnerEcho), 지도교수 면담 4회',
+      '2024.09 ~ 2025.12 · 충북대 산학프로젝트 3인 (InnerEcho), 지도교수 면담 4회',
       '본인(팀장) — 회의 총괄과 일정 조율, API 개발·테스팅, AR/3D',
       '팀원 — UI 디자인과 AI 기능 / 문서 작성과 DB 설계·데이터 처리',
     ],
     contribution: [
-      '**멀티 에이전트 대화 파이프라인** — LangChain.js · 응답 생성과 안전 검토(SafetyModerator)를 역할로 분리',
-      '**하이브리드 기억 계층** — Redis에 최근 200개 원문, 그 이전은 Upstash Vector 의미 검색 상위 20건',
-      '**AR 멀티플레이 통신 서버** — Socket.IO WebSocket · 입장 시 상태 동기화와 Heartbeat',
-      '**AR·실시간 클라이언트** — React Native + ViroReact 반려식물 화면 · OpenAI Realtime API(WebRTC) 음성',
-      '**배포 자동화** — Docker + GitHub Actions · Swagger API 명세와 팀 문서 저장소 운영',
-      '**팀장** — 3인 팀, 주 1회 정기 회의로 진행 상황과 방향성 조율',
+      'LangChain.js 대화 파이프라인에서 **응답 생성과 안전 검토**(SafetyModerator)의 역할 분리',
+      'Redis의 최근 대화 원문 200개와 Upstash Vector 의미 검색 상위 20건을 결합한 **기억 계층 구현**',
+      'Socket.IO WebSocket 서버의 입장 시 **상태 동기화와 Heartbeat** 구현',
+      'React Native·ViroReact 반려식물 화면과 OpenAI Realtime API(WebRTC) 음성 기능 구현',
+      'Docker·GitHub Actions 배포 자동화 구축, Swagger API 명세와 팀 문서 저장소 운영',
+      '3인 팀의 팀장으로 주 1회 정기 회의를 진행하며 일정과 개발 방향 조율',
     ],
     techChoices: [
       {
@@ -722,16 +742,17 @@ export const PROJECTS: DeckProject[] = [
     problems: [
       {
         title: '대화가 길어져도 토큰이 선형으로만 늘게 함',
+        layout: 'rows',
         problem: [
-          '정서 케어 대화는 길수록 맥락이 중요한데, 다 실으면 누적 토큰이 **제곱으로** 늘어남',
+          '정서 케어 대화는 길수록 맥락이 중요한데, 다 실으면 누적 토큰이 제곱으로 늘어남',
           '오래된 대화를 그냥 버리면 의미적으로 필요한 내용이 유실됨',
         ],
         cause: [
           '토큰 비용 상한과 검색 유실 방지는 한 가지 저장소만으로는 동시에 만족할 수 없음',
         ],
         solution: [
-          '최근 대화 **200개**는 Redis에 원문 그대로 두고 항상 실음',
-          '그 이전은 질문과 의미가 가까운 **상위 20건만** 벡터 검색으로 꺼내 실음',
+          '최근 대화 200개는 Redis에 원문 그대로 두고 항상 실음',
+          '그 이전은 질문과 의미가 가까운 상위 20건만 벡터 검색으로 꺼내 실음',
         ],
         result: [
           '턴당 들어가는 양이 상수로 고정돼 누적 토큰 복잡도가 **O(N²) → O(N)**',
@@ -740,24 +761,25 @@ export const PROJECTS: DeckProject[] = [
         source: 'API/readme.md 「Memory Hierarchy」',
       },
       {
-        title: '생성과 검토를 나눠 정서적으로 위험한 답을 차단',
+        title: '응답 생성과 안전 검토의 역할 분리',
+        layout: 'rows',
         problem: [
-          '위로가 필요한 사용자에게 정서적으로 위험한 답이 **한 번이라도 나가면 안 됨**',
+          '정서 케어 대화에서 사용자에게 부적절하거나 위험한 조언이 전달될 가능성',
           '공감·조언·안전 판단을 한 프롬프트에 다 얹으니 무엇 때문에 답이 이상해졌는지 짚을 수 없었음',
         ],
         cause: [
-          '만들기와 거르기를 한 호출에서 하면 위험 판정이 나도 **어느 문장이 문제인지 안 남음**',
+          '공감·조언 생성과 위험 판단을 한 호출에서 처리해 각 역할의 결과를 분리해 보기 어려움',
         ],
         solution: [
-          '답을 만드는 에이전트와 검토하는 에이전트를 **역할로 분리** — 생성 · 판정 · 수정 3단계',
-          '위험 판정이 나도 전체를 다시 만들지 않고 **지적된 문장만** 고침',
+          '응답 생성 에이전트와 SafetyModerator를 분리하고 사용자 메시지와 초안을 검토 입력으로 전달',
+          '검토 프롬프트에 위험 신호·금지 표현·대응 원칙과 JSON 출력 형식 명시',
         ],
         result: [
-          '위험한 답이 사용자에게 가기 전에 걸러지고, 무엇이 왜 걸렸는지가 판정으로 남음',
-          '검토 단계를 넣고도 응답 왕복은 한 번만 늘어남',
-          '실시간성을 일부 내주고 안전성을 택한 구조 — 다만 **분리 전후를 수치로 재둔 기록은 없음**',
+          '생성 뒤 별도 검토 결과를 받아 **최종 응답을 반환하는 처리 경로** 구현',
+          '검토 오류·파싱 실패 시 초안을 반환하는 경로가 남아 있어, 실패 시 응답 처리는 보완 필요',
+          '분리 전후 안전성·지연 시간의 정량 비교 기록은 없음',
         ],
-        source: 'API/readme.md 「Technical Deep Dive」 3',
+        source: 'API/src/services/chat/SafetyModerator.ts:123-166 · ChatService.ts:76-93 · API/readme.md 「Technical Deep Dive」 3',
       },
     ],
     stack: ['Node.js', 'TypeScript', 'LangChain.js', 'MySQL', 'Redis', 'Upstash Vector', 'Socket.IO', 'React Native', 'ViroReact', 'Docker', 'Nginx', 'GitHub Actions'],
@@ -766,6 +788,7 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/leafy-architecture.png',
         vector: {
           src: '/portfolio/diagrams/leafy-architecture.html',
+          fullPage: true,
         },
         caption: '전체 시스템 아키텍처',
         isArchitecture: true,
@@ -775,6 +798,7 @@ export const PROJECTS: DeckProject[] = [
         src: '/portfolio/leafy-ai-pipeline.png',
         vector: {
           src: '/portfolio/diagrams/leafy-ai-pipeline.html',
+          fullPage: true,
         },
         caption: 'AI 대화 파이프라인 상세',
         note: '하이브리드 메모리 + 생성·검토 분리 Reflection',
@@ -863,7 +887,7 @@ export const SKILL_GROUPS: { category: string; skills: Skill[] }[] = [
       {
         name: 'LLM 평가',
         level: 3,
-        note: 'G-Eval 4차원 자동 채점 하네스 설계 · 시나리오 38종 228회 A/B 로 11% 회귀를 배포 전에 적발',
+        note: 'G-Eval 4차원 평가 하네스 · 38종 시나리오의 판본 비교로 운영 중 v2의 저하를 확인하고 v1으로 복원',
       },
     ],
   },
