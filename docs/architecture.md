@@ -75,6 +75,8 @@ Two route groups keep their own standalone, full-bleed layouts instead of the si
 
 - `/auth/*` (login, regist, forgot) — opts out via `body:has(#auth-shell-root)` CSS rules in `globals.css`
 - `/portfolio-pdf` (and `/resume-pdf`) — opt out via `body:has(#portfolio-shell-root)` CSS rules in `globals.css`
+  - `/portfolio-pdf/review` assembles the current portfolio review from `review-data.ts` and `ketit-data.ts` using the shared deck. It supplies the reviewed AI practice descriptions; the default route remains the historical comparison.
+  - `/resume-pdf/review` uses the shared A4 resume component with `resume-pdf/review-data.ts`, renders two resume pages, and omits the historical cover letter. Its portfolio field says “별도 첨부”. Default resume content remains available for comparison.
   - `/portfolio-pdf` is a **print-first 16:9 slide deck**: fixed `338.7×190.5mm` `.deck-page`
     sections (PowerPoint's default widescreen size), `@page { size: 338.7mm 190.5mm; margin: 0 }`,
     one page per section, so the screen render is byte-for-byte the print render. That size is

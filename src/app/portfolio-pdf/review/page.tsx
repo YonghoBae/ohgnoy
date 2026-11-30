@@ -1,7 +1,7 @@
 // 2026-11-30 검토 중인 27쪽 구성. 제출 확정본 아님. docs/portfolio-review/2026-11-30.md 참조.
 import PortfolioDeck from '../deck';
-import { PROJECTS, TIMELINE, SKILL_GROUPS, AI_PRACTICE } from '../data';
-import { searchLoop } from '../review-data';
+import { PROJECTS, TIMELINE, SKILL_GROUPS } from '../data';
+import { searchLoop, reviewAiPractice } from '../review-data';
 import { ketit } from '../ketit-data';
 export default function ReviewPage() {
   const ajt = PROJECTS.find(project => project.name === 'AJT')!;
@@ -22,7 +22,12 @@ export default function ReviewPage() {
           : choice.why,
       })),
       imagePages: monitoring.imagePages?.filter(image => !image.src.includes('homeserver-infrastructure')) },
-    { ...agenthub, problems: [] },
+    { ...agenthub, problems: [], features: [
+      { name: '저장소 수집', detail: 'GitHub의 Agent·MCP·Skill·Eval 저장소 수집, 주간 스타 증가폭으로 정렬' },
+      { name: '근거 분석', detail: 'README 주장과 코드 근거를 8개 영역으로 분석, 파일 경로·행 범위 연결' },
+      { name: '팔로우업 가이드', detail: 'Agent Engineering 관점의 유형·구현·위험 신호로 살펴볼 지점 안내' },
+      { name: '커뮤니티 신호', detail: '북마크·읽음·댓글·후기는 AI 분석과 분리, 근거 보완·오류 제보 접수' },
+    ] },
   ];
   const timeline = [
     TIMELINE[0],
@@ -41,14 +46,7 @@ export default function ReviewPage() {
   const skillGroups = SKILL_GROUPS.map(group => ({ ...group,
     skills: group.skills.map(skill => notes[skill.name] ? { ...skill, note: notes[skill.name] } : skill),
   }));
-  const aiPractice = [{
-    title: 'AgentHub 문서 검토 도구',
-    why: '검토할 때마다 달라지는 지적을 입력 문서와 기준까지 거슬러 확인하려고 만들었습니다.',
-    points: [
-      '실행별 입력 문서와 검토 기준·프롬프트의 판본 및 해시 저장',
-      '지적·수정안·재검토 결과와 결정 기록을 같은 실행에 연결',
-      '무엇을 검토했는지 추적하는 도구이며, 문서 오류 감소율은 미측정',
-    ],
-  }, ...AI_PRACTICE.slice(1)];
-  return <PortfolioDeck projects={projects} timeline={timeline} skillGroups={skillGroups} aiPractice={aiPractice} />;
+  return <PortfolioDeck projects={projects} timeline={timeline} skillGroups={skillGroups}
+    aiPractice={reviewAiPractice} linkTimeline
+    aiPracticeDescription="AI의 결과를 실제 입력·구현과 대조하고, 직접 판단할 범위를 정한 사례입니다." />;
 }

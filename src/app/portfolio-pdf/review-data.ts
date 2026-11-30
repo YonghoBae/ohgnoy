@@ -1,4 +1,45 @@
-import type { DeckProject } from './data';
+import type { AI_PRACTICE, DeckProject } from './data';
+
+// 근거: Career 07-interview-prep.md의 AgentHub 정본 관리·문서 검토·외부 계약,
+// 개인 Obsidian 학습 항목. 원자료와 사용 경계는 비공개 작업 기록에서 관리한다.
+export const reviewAiPractice: typeof AI_PRACTICE = [
+  {
+    title: '설계와 구현을 대조해 정본 갱신',
+    why: 'AgentHub의 클래스 설계와 실제 코드가 달라, 어느 구조를 남길지 비교 기준부터 설정.',
+    points: [
+      '바로 수정하지 않고 유지보수성을 기준으로 두 구조 비교',
+      '코드 쪽 구조를 채택한 뒤 설계 문서 6개 현행화',
+      '저장소 구조가 바뀐 뒤 AGENTS.md의 작업 기준도 갱신',
+    ],
+  },
+  {
+    title: '문서 검토의 지적과 수정 결과 연결',
+    why: 'AgentHub 설계 문서에서 AI가 찾은 불일치 후보를 API 응답과 DB 상태의 원문에 대조.',
+    points: [
+      '입력 문서와 검토 기준·프롬프트의 판본을 실행별로 저장',
+      'API 스키마 변경을 확인한 뒤 수정 결과를 다시 검토',
+      '지적·수정안·재검토 결과·결정 기록을 같은 실행에 연결',
+    ],
+  },
+  {
+    title: '공유 API와 DB의 변경 경계 설정',
+    why: 'AgentHub 내부 이름과 외부 시스템이 쓰는 필드 이름을 구분해 변경 영향을 판단.',
+    points: [
+      '내부 영역·보고서 이름은 명세와 맞추도록 변경 범위 설정',
+      'DB 컬럼과 요청·응답 필드는 적용 전에 본인 확인을 거치도록 지침화',
+      '명세와 코드의 이름이 같은지 검사하는 정적 테스트 확인',
+    ],
+  },
+  {
+    title: '구현 완료와 이해를 구분한 학습',
+    why: 'AI와 개발한 기능의 원리를 설명할 수 있는지, Spring 트랜잭션 질의응답으로 점검.',
+    points: [
+      '같은 클래스의 내부 호출과 프록시를 통한 호출을 구분해 설명',
+      '힌트를 받은 오답은 예외 전달·롤백 흐름을 다시 따라가며 확인',
+      '본인이 이해했다고 판단한 내용만 Obsidian 학습 위키에 반영',
+    ],
+  },
+];
 
 export const searchLoop: DeckProject['problems'][number] = {
   title: '검색 결과를 재조회해 원인을 좁히고 위키 작성으로 넘어가는 종료 조건 수정',
