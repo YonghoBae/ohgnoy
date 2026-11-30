@@ -13,7 +13,7 @@
 | 프로젝트 목적·범위 | `docs/requirements/요구사항정의서.md` 「1. 문서 목적」·「2. 프로젝트 개요」 |
 | 요구사항 ID(FR-·DR-·NFR-)와 개정 이력 | 같은 파일 상단의 «변경 요약» 목록 |
 | DB 타입 규칙·JSON 컬럼 | `docs/db/erd.sql`, 요구사항정의서 DR-022 |
-| **한국어 검색 수치의 정본** | `ai/experiments/INDEX.md` 「한국어 검색 — 색인·질의 방식」 |
+| **AI 작업용 SQLite FTS5 검색 실험** | `ai/experiments/INDEX.md` 「한국어 검색 — 색인·질의 방식」 · `ai/experiments/corpus-ko/evaluate_sqlite.py` |
 | 코퍼스의 성격과 한계 | `ai/experiments/corpus-ko/README.md` |
 | 실험 회차별 기록 | `ai/experiments/<날짜-이름>/` |
 | E2E 안정성·비용 조사 | `ai/docs/findings/` — **두 문서를 같이 읽어야 합니다** |
@@ -26,6 +26,12 @@
 
 > `erd.sql` 208행 주석의 «공백 0.38 · 3글자 0.50»은 정본(`INDEX.md`)과 어긋납니다.
 > 정본은 공백 AND 0.33 / 공백 OR 0.38 / 3글자 OR 0.35 / 2글자 OR 0.60입니다.
+
+이 비교는 **합성 한국어 문서 100장·질의 40개 전체(dev/test 분리 전)의 SQLite FTS5 실험**입니다.
+0.33→0.60과 결과 없는 질의 26→7개를 PostgreSQL·pg_bigm의 개선 수치로 옮기지 않습니다.
+색인과 질의의 전처리 적용은 `ai/tests/mcp/test_korean_search.py`에서 확인할 수 있습니다.
+PostgreSQL 전환은 개인 미러 [PR #2](https://github.com/YonghoBae/ajt-llm-wiki/pull/2)의 별도 근거입니다.
+그 PR의 어절 OR R@5 0.62는 후속 제안이며 해당 전환에서 적용한 동작으로 쓰지 않습니다.
 
 ### AgentHub (`~/workspace/AgentHub`)
 

@@ -168,22 +168,22 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     subtitle: 'AJT',
     period: '2026.07 ~ 2026.08',
     team: '6인 (SSAFY 2학기 공통 프로젝트)',
-    role: 'AI 파트 담당',
+    role: '백엔드·에이전트 담당, 전체 백엔드 공동 설계',
     repo: 'github.com/YonghoBae/ajt-llm-wiki',
     oneLiner: deckOneLiner('AJT'),
-    stack: deckStack('AJT', ['FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'MySQL', 'Jenkins', 'Docker', 'LangSmith']),
+    stack: deckStack('AJT', ['FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'PostgreSQL', 'Jenkins', 'Docker', 'LangSmith']),
     highlights: [
       {
-        label: '각주 대조 실패 원인 교정',
-        text: '따옴표·마크다운 정규화로 4회 실패하던 문서 처리 — 1회 재실행에서 40턴 → 12턴',
+        label: '각주 검증과 종료 조건 보완',
+        text: '근거 위치 오류와 표현 차이 경고를 분리. 동일 문서 1회 재실행에서 40턴 → 12턴',
       },
       {
-        label: '근거 검증 자동화',
-        text: '인용 위치를 원문과 대조하는 기계 판정 — 각주 616개 중 613개 일치',
+        label: '백엔드와 에이전트 책임 분리',
+        text: '데이터 변경·권한 검증은 Spring Boot, 문서 처리·에이전트 실행은 FastAPI에서 담당',
       },
       {
         label: '한국어 검색 교정',
-        text: '공백 분리 색인을 MySQL 2글자 n-gram으로 — 상위 5건 재현율 0.38 → 0.60',
+        text: '합성 문서 100장·질의 40개 SQLite 비교에서 2글자 OR 검색 채택. 상위 5건 재현율 0.33 → 0.60',
       },
     ],
   },
@@ -192,14 +192,14 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     subtitle: '',
     period: '2026.05 ~ 2026.07',
     team: '2인 (SSAFY 1학기 최종 프로젝트)',
-    role: '분석 에이전트 설계 주도·산출물 문서 11종, 백엔드 연동',
+    role: '분석 에이전트·검토 하네스·백엔드 연동',
     repo: 'github.com/finalyongoh/agenttrace',
     oneLiner: deckOneLiner('AgentHub'),
     stack: deckStack('AgentHub', ['Python', 'LangGraph', 'LangChain', 'FastAPI', 'PostgreSQL', 'tree-sitter', 'Java 21', 'Spring Boot', 'Spring Batch', 'JPA']),
     highlights: [
       {
         label: '근거 우선 분석 파이프라인',
-        text: '근거를 파일 경로·행 범위·해시로 구조화 — 8개 영역 확인 0건 → 8건',
+        text: '파일 경로·행 범위·해시로 근거 대조. 저장소 2곳의 확인 영역 0/8 → 5/8·8/8',
       },
       {
         label: '컨텍스트 한도 해소와 병목 분해',
@@ -223,19 +223,19 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     highlights: [
       {
         label: 'AI Agent 파이프라인 설계',
-        text: 'AgentRouter 역할 분리(3단계)와 SafetyModerator 검토 단계 분리',
+        text: '응답 생성과 SafetyModerator의 검토를 분리하고 검토 결과의 최종 응답을 반환',
       },
       {
         label: '하이브리드 메모리 구조 설계',
-        text: 'Redis(단기) / Vector DB(장기) 분리로 누적 토큰 O(N²) → O(N)',
+        text: '최근 대화와 과거 유사 대화를 Redis·Upstash Vector로 나눠 조회',
       },
       {
         label: 'WebSocket 연결 안정화',
-        text: 'Room-state Snapshot 동기화·Heartbeat로 단절 시 상태 유실 차단',
+        text: '입장 시 room snapshot 상태 동기화, Heartbeat와 연결 종료 정리 구현',
       },
       {
         label: 'Docker 기반 배포 자동화',
-        text: 'GitHub Actions + Docker CI/CD — GitHub Secrets 기준 .env 생성으로 설정 누락 방지',
+        text: 'GitHub Actions·Docker 배포 파이프라인과 환경 설정 관리 구성',
       },
     ],
   },
@@ -253,17 +253,17 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     highlights: [
       {
         label: 'ReAct 에이전트 파이프라인 설계',
-        text: 'Function Calling + PGVector(RAG) 연동, 승인 후 조치 실행',
+        text: '도구 호출과 PGVector RAG 연동. Playbook의 AUTO 조치만 자동 실행하고 승인 대상은 확인 후 실행',
       },
       {
-        label: '프롬프트를 같은 조건 평가로 선택',
+        label: '같은 조건 평가로 운영 프롬프트 선택',
         // 이 A/B 수치는 원래 상단 「핵심 역량」 요약에 있었는데, 그 절이 아래 프로젝트
         // 경험과 중복이라 없앴습니다. 근거가 나올 자리는 원래 여기입니다.
-        text: '장애 시나리오 38종 × 3회 평가로 운영 중이던 개선안의 통과율 저하(66% → 11%)를 찾아 기존안으로 롤백',
+        text: '38종 시나리오 판본 비교로 운영 중 v2의 저하 확인. 통과율·호출 비용을 고려해 v1 복원',
       },
       {
         label: 'Docker 빌드 파이프라인 최적화',
-        text: '이미지 728MB → 323MB, 캐시 재빌드 83초 → 1.2초',
+        text: 'Docker 멀티스테이지 빌드와 BuildKit 캐시를 적용한 빌드·배포 구성',
       },
     ],
   },

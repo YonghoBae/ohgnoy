@@ -7,7 +7,7 @@ module.exports = {
     async redirects() {
       return [
         { source: '/portfolio', destination: '/portfolio-pdf', permanent: true },
-        { source: '/studys/:path*', destination: 'https://ohgnoy-garden.vercel.app', permanent: true },
+        { source: '/studys/:path*', destination: 'https://ohgnoy-digitalgarden.vercel.app/', permanent: true },
       ];
     },
   };
