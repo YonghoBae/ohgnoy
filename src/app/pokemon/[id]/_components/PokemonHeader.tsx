@@ -1,6 +1,7 @@
 import PixelSprite from "@/app/_components/ui/pixel/PixelSprite";
 import { PokemonDetail } from "@/types/pokemon/domain";
 import TypeBadge from "@/app/_components/TypeBadge";
+import FavoriteToggle from "./FavoriteToggle";
 
 export default function PokemonHeader({ pokemon }: { pokemon: PokemonDetail }) {
   return (
@@ -20,6 +21,7 @@ export default function PokemonHeader({ pokemon }: { pokemon: PokemonDetail }) {
           <TypeBadge key={type} type={type} />
         ))}
       </div>
+      <FavoriteToggle id={pokemon.id} name={pokemon.nameKo || pokemon.nameEn} />
     </div>
   );
 }

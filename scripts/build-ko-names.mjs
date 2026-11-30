@@ -92,6 +92,54 @@ async function names(table, namesTable, rest) {
 // PokeAPI has no ko form names for most Gen 8+ regional forms.
 const REGION = { alola: "알로라", galar: "가라르", hisui: "히스이", paldea: "팔데아" };
 
+// Nor for gmax/totem forms, Pikachu costumes and a few Gen 7+ forms, which
+// then fell back to the bare species name. Slug segment -> label, appended in
+// this order unless the name already has it (or the third entry, for
+// "피카츄 (알로라캡)"): "레트라 (알로라의 모습, 주인)".
+const FORM_LABELS = [
+  ...Object.entries(REGION).map(([k, v]) => [k, `${v}의 모습`, v]),
+  ["rock-star", "하드록"], ["belle", "마담"], ["pop-star", "아이돌"],
+  ["phd", "닥터"], ["libre", "마스크드"], ["cosplay", "옷갈아입기"],
+  ["starter", "파트너"],
+  ["origin", "오리진폼"],
+  ["white-striped", "백색근의 모습"],
+  ["battle-bond", "유대변화"],
+  ["own-tempo", "마이페이스"],
+  ["power-construct", "스웜체인지"],
+  ["orange-meteor", "주황색 코어"], ["yellow-meteor", "노란색 코어"],
+  ["green-meteor", "초록색 코어"], ["blue-meteor", "옥색 코어"],
+  ["indigo-meteor", "파란색 코어"], ["violet-meteor", "보라색 코어"],
+  ["busted", "들킨 모습"],
+  ["low-key", "로우한 모습"], ["rapid-strike", "연격의 태세"],
+  ["female", "암컷의 모습"],
+  ["therian", "영물폼"],
+  ["family-of-three", "세 식구"],
+  ["blue-plumage", "블루페더"], ["yellow-plumage", "옐로페더"],
+  ["white-plumage", "화이트페더"],
+  ["hero", "마이티폼"],
+  ["droopy", "늘어진 모습"], ["stretchy", "뻗은 모습"],
+  ["three-segment", "세마디폼"],
+  ["roaming", "도보폼"],
+  ["limited-build", "제한형태"], ["sprinting-build", "질주형태"],
+  ["swimming-build", "유영형태"], ["gliding-build", "활공형태"],
+  ["low-power-mode", "저출력모드"], ["drive-mode", "주행모드"],
+  ["aquatic-mode", "항행모드"], ["glide-mode", "활상모드"],
+  ["terastal", "테라스탈폼"], ["stellar", "스텔라폼"],
+  ["combat-breed", "컴뱃종"], ["blaze-breed", "블레이즈종"],
+  ["aqua-breed", "워터종"],
+  ["totem", "주인"],
+  ["gmax", "거다이맥스"],
+];
+const withFormLabels = (slug, ko) => {
+  const labels = FORM_LABELS.filter(
+    ([k, v, has = v]) => `-${slug}-`.includes(`-${k}-`) && !ko.includes(has)
+  ).map(([, v]) => v);
+  if (!labels.length) return ko;
+  return ko.endsWith(")")
+    ? `${ko.slice(0, -1)}, ${labels.join(", ")})`
+    : `${ko} (${labels.join(", ")})`;
+};
+
 // ko (3) and en (9): en is the display name shown under the Korean one.
 const KO_EN = "(where: {language_id: {_in: [3, 9]}})";
 const byLang = (list = [], id) => list.find((n) => n.language_id === id);
@@ -140,7 +188,6 @@ async function pokemonNames(types) {
     const form = byLang(formNames, 3)?.name.trim() ?? restForms[p.name];
     const spEn = byLang(spNames, 9)?.name.trim() ?? p.name;
     const formEn = byLang(formNames, 9);
-    const region = p.name.split("-").find((w) => REGION[w]);
     let ko = sp;
     let en = spEn;
     // The default variety is what Smogon calls by the bare species name
@@ -148,7 +195,7 @@ async function pokemonNames(types) {
     if (!isDefault(p)) {
       if (form?.includes(sp)) ko = form; // own name: 메가리자몽X, 워시로토무
       else if (form) ko = `${sp} (${form})`;
-      else if (region) ko = `${sp} (${REGION[region]}의 모습)`;
+      ko = withFormLabels(p.name, ko);
       // "Mega Charizard X", "Galarian Slowking", "Wellspring Mask Ogerpon"
       if (formEn?.pokemon_name) en = formEn.pokemon_name.trim();
       else if (formEn?.name) en = `${spEn} (${formEn.name.trim()})`;

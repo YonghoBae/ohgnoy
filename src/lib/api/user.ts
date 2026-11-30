@@ -3,7 +3,9 @@ import { apiClient } from './client';
 
 type LoginResponse = { code: number; data: string; message?: string };
 type RegisterResponse = { code: number; msg?: string };
-type EmailResponse = { code: number; message: string; data: number };
+// The code itself stays on the server; failures come back as { code, message }
+// (4001 wrong code, 4002 expired / too many tries).
+type EmailResponse = { code: number; message: string };
 
 export const userApi = {
   login: (user: UserLogin) =>
@@ -11,6 +13,9 @@ export const userApi = {
 
   sendVerificationEmail: (email: string) =>
     apiClient.post<EmailResponse>('/users/email', { email }),
+
+  verifyEmailCode: (email: string, code: string) =>
+    apiClient.post<EmailResponse>('/users/email/verify', { email, code }),
 
   register: (user: UserRegist) =>
     apiClient.post<RegisterResponse>('/users', user),

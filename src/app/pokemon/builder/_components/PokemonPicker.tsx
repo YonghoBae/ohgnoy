@@ -11,7 +11,6 @@ import {
 import { PokemonTypeName } from "@/types/pokemon/domain";
 import { TeamMember } from "./TeamBuilder";
 import TypeBadge from "@/app/_components/TypeBadge";
-import { DEFAULT_FORMAT } from "@/lib/battle/constants";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelSprite, { getPixelSpriteUrl } from "@/app/_components/ui/pixel/PixelSprite";
@@ -19,6 +18,7 @@ import ModalDialog from "./ModalDialog";
 
 interface Props {
   allNames: string[];
+  format: string;
   onSelect: (member: TeamMember) => void;
   onClose: () => void;
 }
@@ -31,7 +31,7 @@ interface SearchResult {
 
 const isKorean = (s: string) => /[가-힣]/.test(s);
 
-export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
+export default function PokemonPicker({ allNames, format, onSelect, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -132,7 +132,7 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
     try {
       // 서버가 정규화한 영어 세트(내보내기용)와 한국어 labels(표시용)를 준다.
       const res = await fetch(
-        `/api/pokemon/battle/sets?name=${encodeURIComponent(name)}&format=${DEFAULT_FORMAT}`
+        `/api/pokemon/battle/sets?name=${encodeURIComponent(name)}&format=${format}`
       );
       if (!res.ok) throw new Error(`sets ${res.status}`);
       data = await res.json() as PokemonSetsData;

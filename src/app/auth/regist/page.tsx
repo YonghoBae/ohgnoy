@@ -11,10 +11,17 @@ import { inputClass, buttonPrimaryClass } from '@/lib/utils';
 type AuthStatus = 'idle' | 'sending' | 'sent' | 'verified';
 type Field = 'nickname' | 'email' | 'auth_code' | 'password_confirm' | 'general';
 // POST /users answers with the created user on success and { code, message }
-// on failure (4090 duplicate email, 4091 duplicate nickname).
+// on failure (4090 duplicate email, 4091 duplicate nickname, 4030 email not
+// verified or verification expired).
 type RegistResult = { code?: number; userId?: number; email?: string };
 
-const RESEND_COOLDOWN = 30;
+// Matches the server's per-email resend interval (EMAIL_RATE_LIMITED 4290).
+const RESEND_COOLDOWN = 60;
+const SEND_ERRORS: Record<number, string> = {
+  4290: '인증번호를 방금 보냈습니다. 잠시 후 다시 요청하세요.',
+  4000: '올바른 이메일 주소를 입력하세요.',
+  4090: '이미 가입된 이메일입니다. 로그인하거나 다른 이메일을 사용하세요.',
+};
 const disabledClass = 'disabled:cursor-not-allowed disabled:opacity-60';
 
 const Regist = () => {
@@ -27,7 +34,9 @@ const Regist = () => {
   });
   const [passwordConfirm, setPasswordConfirm] = useState('');
 
-  const [authCode, setAuthCode] = useState<number | undefined>(undefined);
+  // The server keeps the code; the page only knows one was sent.
+  const [codeSent, setCodeSent] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [authInput, setAuthInput] = useState('');
   const [authStatus, setAuthStatus] = useState<AuthStatus>('idle');
   const [cooldown, setCooldown] = useState(0);
@@ -65,7 +74,7 @@ const Regist = () => {
     // A code sent to the old address must not verify a new one.
     if (name === 'email' && authStatus !== 'idle') {
       setAuthStatus('idle');
-      setAuthCode(undefined);
+      setCodeSent(false);
     }
   };
 
@@ -90,8 +99,16 @@ const Regist = () => {
       // The email changed while this request was in flight: a stale
       // response must not touch state for the address the user sees now.
       if (emailRef.current !== sentEmail) return;
-      if (result.code !== 2000 || result.data == null) throw new Error(result.message);
-      setAuthCode(result.data);
+      if (result.code !== 2000) {
+        const message = SEND_ERRORS[result.code];
+        if (!message) throw new Error(result.message);
+        setAuthStatus('idle');
+        setErrors((prev) => ({ ...prev, email: message }));
+        if (result.code === 4290) setCooldown(RESEND_COOLDOWN);
+        emailInput?.focus();
+        return;
+      }
+      setCodeSent(true);
       setAuthStatus('sent');
       setCooldown(RESEND_COOLDOWN);
       refs.auth_code.current?.focus();
@@ -107,8 +124,8 @@ const Regist = () => {
     }
   };
 
-  const compareAuthCode = () => {
-    if (authCode === undefined) {
+  const verifyAuthCode = async () => {
+    if (!codeSent) {
       setErrors((prev) => ({
         ...prev,
         auth_code: '먼저 인증번호를 받으세요.',
@@ -116,15 +133,31 @@ const Regist = () => {
       refs.auth_code.current?.focus();
       return;
     }
-    if (String(authCode) === authInput.trim()) {
-      setAuthStatus('verified');
-      clearError('auth_code');
-    } else {
-      setErrors((prev) => ({
-        ...prev,
-        auth_code: '잘못된 인증번호입니다. 다시 입력해주세요.',
-      }));
+    const sentEmail = user.email;
+    const fail = (message: string) => {
+      setErrors((prev) => ({ ...prev, auth_code: message }));
       refs.auth_code.current?.focus();
+    };
+    setVerifying(true);
+    try {
+      const result = await userApi.verifyEmailCode(sentEmail, authInput.trim());
+      if (emailRef.current !== sentEmail) return;
+      if (result.code === 2000) {
+        setAuthStatus('verified');
+        clearError('auth_code');
+      } else if (result.code === 4001) {
+        fail('잘못된 인증번호입니다. 다시 입력해주세요.');
+      } else if (result.code === 4002) {
+        fail('인증번호가 만료되었거나 너무 많이 틀렸습니다. 인증번호를 다시 받으세요.');
+      } else {
+        fail('인증번호를 확인하지 못했습니다. 잠시 후 다시 시도하세요.');
+      }
+    } catch (err) {
+      if (emailRef.current !== sentEmail) return;
+      console.error('API 에러발생 : /users/email/verify', err);
+      fail('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.');
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -154,6 +187,12 @@ const Regist = () => {
       } else if (result.code === 4091) {
         setErrors({ nickname: '이미 사용 중인 닉네임입니다. 다른 닉네임을 입력하세요.' });
         refs.nickname.current?.focus();
+      } else if (result.code === 4030) {
+        setAuthStatus('idle');
+        setErrors({
+          auth_code: '이메일 인증이 만료되었습니다. 인증번호를 다시 받아 확인하세요.',
+        });
+        refs.auth_code.current?.focus();
       } else {
         setErrors({ general: '가입하지 못했습니다. 잠시 후 다시 시도하세요.' });
       }
@@ -185,7 +224,7 @@ const Regist = () => {
       ? '발송 중…'
       : cooldown > 0
         ? `다시 보내기 (${cooldown}초)`
-        : authCode !== undefined
+        : codeSent
           ? '다시 보내기'
           : '인증번호 보내기';
 
@@ -282,10 +321,12 @@ const Regist = () => {
                 {fieldError('auth_code')}
                 <button
                   type="button"
-                  onClick={compareAuthCode}
-                  className={buttonPrimaryClass}
+                  onClick={verifyAuthCode}
+                  disabled={verifying}
+                  aria-busy={verifying}
+                  className={`${buttonPrimaryClass} ${disabledClass}`}
                 >
-                  인증번호 확인
+                  {verifying ? '확인 중…' : '인증번호 확인'}
                 </button>
 
                 <div id="auth_code-status" aria-live="polite">

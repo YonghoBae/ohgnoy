@@ -1,17 +1,20 @@
 # Architecture
 
-Personal site/portfolio built on Next.js App Router. Started from the Next.js blog-starter template (some of that scaffolding is still visible, see `docs/known-issues.md`) and grew a Pokémon toolset, a study-notes section, live chat, and a portfolio on top.
+Personal site/portfolio built on Next.js App Router. Started from the Next.js blog-starter template (some of that scaffolding is still visible, see `docs/known-issues.md`) and grew a Pokémon toolset, a backend-backed posts section, live chat, and a portfolio on top.
 
 ## Tech stack
 
 - **Framework**: Next.js (App Router), React 18, TypeScript.
-- **Styling**: Tailwind CSS v3 with Nord-palette CSS custom properties (`src/app/globals.css`) driving light/dark mode via a `.dark` class toggle (`src/app/_components/theme-switcher.tsx`). A few pages that intentionally break from the site-wide theme use plain CSS Modules instead (`markdown-styles.module.css`, `switch.module.css`, `pokedex-home.module.css` — see below).
+- **Styling**: Tailwind CSS v3 with Nord-palette CSS custom properties (`src/app/globals.css`) driving light/dark mode via a `.dark` class toggle (`src/app/_components/theme-switcher.tsx`). A few pages that intentionally break from the site-wide theme use plain CSS Modules instead (`switch.module.css`, `pokedex-home.module.css` — see below).
 - **State**: Zustand, but only for one store — `src/app/_components/compareMons.tsx` (the pokemon-compare feature: card toggles fill two slots, `CompareTray` on `/pokemon/list` shows them and links to `/pokemon/compare?a={id}&b={id}`, a server page that refetches both by id — the store is not read there). Don't assume Zustand is used broadly; most pages just use local `useState`/server data.
 - **Auth**: `next-auth` is a dependency but is **not actually wired up** — it's referenced only as a type import in `src/interfaces/pokemon.ts`. Real auth is a custom flow: a token in `localStorage`, checked manually per-page (e.g. `PokemonGrid` redirects to `/auth/login` if no token is present). Don't assume `next-auth` session APIs work anywhere in this codebase.
 - **Chat**: STOMP over SockJS (`@stomp/stompjs` + `sockjs-client`, see `src/lib/socket.ts`, `src/app/_components/ChatWidget.tsx`, `src/app/chat/user/page.tsx`) is the real, live transport. `socket.io-client` is in `package.json` but is **dead — not imported anywhere in `src/`**, a leftover from before the STOMP migration.
 - **Pokémon data**: `pokenode-ts` wraps PokeAPI. Fetchers live in `src/lib/pokemon/fetchers/` (pokemon, species, generation, evolution chain, move), shaped by `src/lib/pokemon/transformers/` (`toPokemonDetail.ts`, `toEvolutionChain.ts`, `toMoveList.ts`) into the domain types in `src/types/pokemon/domain.ts`. Korean name/flavor-text extraction lives in `src/lib/pokemon/i18n.ts`. Sprite URL resolution (prefer the small pixel sprite, fall back to official artwork) is centralized in `src/lib/pokemon/spriteUrl.ts` — always use `getPixelSpriteUrl()`/`PixelSprite` rather than reading `pokemon.sprites.*` directly in a component.
-- **Battle/meta data**: `src/lib/battle/fetchers/` pulls competitive usage stats and sets (Pokémon Showdown / pkmn.cc-style data) for the `/pokemon/meta` and team-builder pages. Pages read it only through `fetchBattleData.ts` (`fetchUsageRanking`, `fetchPokemonBattleData`), which caches small slices and never caches a failure; that file is the swap point for the planned Pokémon backend API. `fetchPokemonSets` is the sets-only variant for the builder's picker. Formats in `src/lib/battle/constants.ts` carry a `group`: `official` (싱글 랭크배틀 = `gen9championsbssregmb`, the `DEFAULT_FORMAT` at cutoff 1500, and 더블 랭크배틀 = VGC 2026 reg M-B) shown first, and `smogon` fan tiers folded in a `<details>` in both pickers (meta `FormatSelector`, detail `BattleTab`); each has a Korean `label` and a one-line `desc`. The official formats have no pkmn.cc sets, so when a Pokémon has no pkmn set but has usage, `deriveSet()` (`fetchSets.ts`) builds one "가장 많이 쓰는 구성" from the top 4 moves, top item/ability and top spread (usage gives Smogon ids like `focussash`; `enLabel()` turns them into English display names from `koNames.json`'s `en` map, like pkmn sets carry). The builder picker only loads usage in that case, through the same cached slice (`loadPokemonUsage`) the detail page uses. Korean names come from `src/lib/battle/koNames.json` + `koNames.ts` (items, moves, abilities, natures, types and Pokémon, Korean/English from PokeAPI; regenerate with `node scripts/build-ko-names.mjs`). It is **server-only** (about 300KB): battle data carries a `labels` map (`labelKey(kind, englishName)` → Korean) and components render through `labelOf()`, keeping the English values for Showdown export.
-- **Blog/posts**: `src/lib/api.ts` + `gray-matter` parse markdown from `_posts/`. Currently demo content only — see `docs/known-issues.md` before building anything on top of it.
+- **Battle/meta data**: `src/lib/battle/fetchers/` pulls competitive usage stats and sets (Pokémon Showdown / pkmn.cc-style data) for the `/pokemon/meta` and team-builder pages. Pages read it only through `fetchBattleData.ts` (`fetchUsageRanking`, `fetchPokemonBattleData`), which caches small slices and never caches a failure; that file is the swap point for the planned Pokémon backend API. `fetchPokemonSets` is the sets-only variant for the builder's picker. The builder has one team-level `<select>` of `FORMATS` (official first, Smogon tiers in an `<optgroup>`) held in `TeamBuilder` state (not persisted); it applies to new picks only, existing members keep their set. Showdown export uses the member's Smogon `species` when the sets call returned one, else `showdownSpecies(slug)` (`src/lib/battle/showdownNames.ts`: a slug → Showdown name table for the ~90 PokeAPI slugs whose id differs, title case otherwise). Formats in `src/lib/battle/constants.ts` carry a `group`: `official` (싱글 랭크배틀 = `gen9championsbssregmb`, the `DEFAULT_FORMAT` at cutoff 1500, and 더블 랭크배틀 = VGC 2026 reg M-B) shown first, and `smogon` fan tiers folded in a `<details>` in both pickers (meta `FormatSelector`, detail `BattleTab`); each has a Korean `label` and a one-line `desc`. The official formats have no pkmn.cc sets, so when a Pokémon has no pkmn set but has usage, `deriveSet()` (`fetchSets.ts`) builds one "가장 많이 쓰는 구성" from the top 4 moves, top item/ability and top spread (usage gives Smogon ids like `focussash`; `enLabel()` turns them into English display names from `koNames.json`'s `en` map, like pkmn sets carry). The builder picker only loads usage in that case, through the same cached slice (`loadPokemonUsage`) the detail page uses. Korean names come from `src/lib/battle/koNames.json` + `koNames.ts` (items, moves, abilities, natures, types and Pokémon, Korean/English from PokeAPI; regenerate with `node scripts/build-ko-names.mjs`). It is **server-only** (about 300KB): battle data carries a `labels` map (`labelKey(kind, englishName)` → Korean) and components render through `labelOf()`, keeping the English values for Showdown export.
+- **Builder saved teams**: `TeamBuilder`'s localStorage slot array (`ohgnoy.builder.team.v1`) is the working draft for everyone. Logged-in users also get a "내 팀" library (`SavedTeams.tsx`) backed by `/teams` via `src/lib/api/team.ts` — save (new, or overwrite the loaded team), load (reuses the clear-team undo), rename, delete. Logged out it shows a login hint instead. Any failure (endpoint not built yet → 404, network, expired token) only shows a Korean notice; the draft is never touched. Backend contract: `docs/api/builder-teams.md`.
+- **Favorites / 마이페이지**: `meApi` (`src/lib/api/me.ts`) calls `/users/me`, `/users/me/posts`, `/users/me/comments`, `/users/me/favorites` (spec for the backend: `docs/api/favorites-mypage.md`; until it ships these 404). `useFavorites()` (`src/lib/pokemon/hooks/`) loads the id list once per consumer and reports `loggedOut | expired | unavailable | ready`; `PokemonGrid` owns one instance and passes each `PokemonCard` a `favorite` prop (absent = heart hidden), the detail header has its own via `FavoriteToggle`. Anything but `ready` hides the heart and shows a Korean notice or login link. The 즐겨찾기만 filter only narrows the current generation / search list. `/me` falls back to `/users/token` (name + email, no editing) when `/users/me` fails.
+- **Market alerts (매물 알림, owner-only)**: `/market` (`src/app/market/`, `marketApi` in `src/lib/api/market.ts`) manages watch conditions that the **Spring backend** polls every 5 minutes on 번개장터 (its app's JSON search API) and 중고나라 (the `"items":[` array inside the search page's Next.js RSC payload), judges each title with keyword rules (include groups with `|` alternatives, exclude terms, price range, buying posts always dropped), and sends new matches to a Discord webhook. Only the user whose email equals the backend's `MARKET_OWNER_EMAIL` can call `/market/**` (4070 otherwise); the sidebar shows the 「매물 알림」 item only when the token's `sub` equals `EMAIL` in `constants.ts` (`tokenEmail()` in `src/lib/user/token.ts`, unverified decode, display only). A condition can be `dealOnly`: the backend (`DealPrice`) builds a threshold from the last 90 days of that condition's matched prices — 번개장터 sold listings (`sold`, never alerted or listed) when there are 20+, else asking prices too; outliers outside max(Q1−1.5·IQR, median/3)..Q3+1.5·IQR dropped; bottom 10% and only alerts at or below it — also when an already-seen listing drops its price into that range (`first_price`). Before alerting, and hourly for current deals, the listing detail is read: sale state (reserved/sold/deleted), shipping, and the body checked by rules (`BodyCheck`, no LLM). Listings store the site's posted time (`posted_at`); posts older than 14 days are never alerted, and reposts of the same title+price alert once. The watch response carries `medianPrice`/`dealThreshold`/`dealFloor`/`priceQ3`; the page opens with 「지금 최저가」 (`GET /market/deals`: selling listings between floor and threshold), then watch cards with a price strip, then the listing list (watch tabs, deal/matched/rejected/hidden views, 1w/2w/1m/all period, search, site filter, same-ad grouping, hide with inline undo, 50 per page, state in the query string). Pieces live in `src/app/market/parts.tsx`. A space inside a term means "spacing optional" (`칩 x` also catches `칩X`), no space means "must be adjacent" — that rule is why `블랙 2 DS` no longer trips the `2ds` exclusion. Spec, measured precision and limits: `docs/superpowers/specs/2026-10-03-market-watch-design.md`, results in `docs/superpowers/plans/2026-10-03-market-watch.md`.
+- **Posts (게시글)**: client pages fetch the Spring backend through `postApi` (`src/lib/api/post.ts`: `list()` → `GET /posts`, `get(id)` → `GET /posts/{postId}`, `create()`, `comments(id)` / `addComment(id, content, token)` → `GET/POST /posts/{postId}/comments`, `likes(id, token?)` / `toggleLike(id, token)` → `GET/POST /posts/{postId}/likes` returning `{ count, liked }`). Comments and likes are wrapped in `{ code: 2000, message, data }`; `unwrap` throws `ApiError(code)` otherwise (4041 missing/hidden post, 4003 blank or >1000-char comment). Reading comments and like counts is public; writing needs the token, and the detail page sends a tokenless like to `/auth/login`. No optimistic updates — the UI shows what the server returned. The body is plain text in `excerpt`, rendered with `whitespace-pre-wrap`, never as HTML/markdown; dates go through `DateFormatter` (which uses the tolerant `parseChatDate`). Edit/delete/tags/view count (`update`, `remove`, `removeComment`, `list(tag?)`, `viewCnt?`, `tags?`) are wired ahead of the backend — spec in `docs/api/posts-extras.md`. Create (`/posts/create`) and edit (`/posts/[postId]/edit`) share `posts/PostForm.tsx` (title, body, tag chips max 5 × 20 chars, cover); write failures go through `writeErrorMessage(err, action)`, which also turns a code-less 404/405 into "서버가 아직 … 기능을 지원하지 않습니다". Edit/delete controls show only when `userInfo(token).userId === author.userId`; `?tag=` is sent to the backend and re-applied client-side on `tags`. Study notes are not on this site — they live in the external Obsidian digital garden (`DIGITAL_GARDEN_URL`), linked from the sidebar and the home menu.
 
 ## Directory map
 
@@ -25,19 +28,22 @@ src/
                            section: PixelCard, PixelButton, PixelIconBox, PixelSprite
                            (+ getPixelSpriteUrl). See docs/design/ if a page needs
                            the pixel look.
-    api/                   route handlers: like/[postId], pokemon/battle,
+    api/                   route handlers: pokemon/battle,
                            pokemon/battle/sets (sets only, for the builder picker),
                            pokemon/names (?slugs= → Korean/English names, reads
-                           koNames.json server-side), pokemon/ko-names,
-                           users/[userId]/likedMons
+                           koNames.json server-side), pokemon/ko-names
     auth/                  login, regist (register), forgot — custom localStorage-token auth
+    me/                    마이페이지: profile + edit, my posts, my comments, 로그아웃 (meApi);
+                           the sidebar person icon links here when a token is present
+    market/                매물 알림 (owner-only): watch conditions, found listings, Discord status
+                           (marketApi); WatchForm.tsx holds the tuned 예시 presets
     chat/                  user, bot — STOMP/SockJS chat UI
     pokemon/               list, [id] (detail), builder (team builder), meta (usage stats),
                            compare (?a=&b= side-by-side; fed by the list's CompareTray)
-    posts/                 create, [slug] — blog-starter leftover, see known-issues.md
-    studys/                list, create, [slug] — "study notes"; currently backed by the
-                           same demo _posts data as posts/, see known-issues.md
-    portfolio/              portfolio/-pdf   self-contained pages that opt out of the
+    posts/                 list (page.tsx), [postId], create — 게시글 from the backend,
+                           fetched client-side via postApi; [postId]/ holds LikeButton +
+                           Comments; layout.tsx only sets the title
+    portfolio-pdf/, resume-pdf/  canonical deck + resume; self-contained pages that opt out of the
                            global header/footer/chat widget (see "Shell escape hatch" below)
     not-found.tsx, error.tsx  Korean 404 / error pages, rendered inside SiteShell
     page.tsx               home — the pixel Pokédex screen, see docs/design/pixel-pokedex-home.md
@@ -46,7 +52,8 @@ src/
                            (which renders nothing on /chat/*)
     globals.css            Nord theme tokens + the shell-escape-hatch CSS rules
   lib/
-    api.ts, api/            blog-starter post fetching (post.ts), user API
+    api/                    apiClient (client.ts) + per-feature wrappers: post, user, chat,
+                            me (/users/me*: profile, posts, comments, favorites), team, market
     pokemon/                fetchers/ transformers/ i18n.ts spriteUrl.ts hooks/
     battle/                 fetchers/ constants.ts — competitive usage/sets data;
                             koNames.json + koNames.ts — server-only Korean names
@@ -67,7 +74,7 @@ src/
 Two route groups keep their own standalone, full-bleed layouts instead of the sidebar shell:
 
 - `/auth/*` (login, regist, forgot) — opts out via `body:has(#auth-shell-root)` CSS rules in `globals.css`
-- `/portfolio` and `/portfolio-pdf` — opt out via `body:has(#portfolio-shell-root)` CSS rules in `globals.css`
+- `/portfolio-pdf` (and `/resume-pdf`) — opt out via `body:has(#portfolio-shell-root)` CSS rules in `globals.css`
   - `/portfolio-pdf` is a **print-first 16:9 slide deck**: fixed `338.7×190.5mm` `.deck-page`
     sections (PowerPoint's default widescreen size), `@page { size: 338.7mm 190.5mm; margin: 0 }`,
     one page per section, so the screen render is byte-for-byte the print render. That size is
@@ -140,10 +147,9 @@ Two route groups keep their own standalone, full-bleed layouts instead of the si
     `/portfolio-pdf` renders `ppt`; `/portfolio-pdf/a4` renders the same deck at `297×210mm` for
     printing on paper. Adding a size means one entry in `PAPER` plus a three-line route — do not
     hardcode mm anywhere else. A4 is narrower (1123px vs 1280px), so the width-bound diagrams lose
-    ~12% of their scale there: measured minimums are 8.9-10.2pt on A4 against 9.0-10.8pt on 16:9. Its content comes from `portfolio-pdf/data.tsx`, which mirrors the owner's Notion
-    portfolio and is a **separate copy** from the web page's `portfolio/data.ts` (different
-    shapes: the deck is metric-tile-led, the web page is narrative). Editing one does not update
-    the other. It also hides `.chat-widget-root` from its own `<style>` — the floating widget
+    ~12% of their scale there: measured minimums are 8.9-10.2pt on A4 against 9.0-10.8pt on 16:9. Its content comes from `portfolio-pdf/data.tsx`, **the canonical portfolio** — it was
+    first ported from Notion, which the owner has since abandoned (2026-09-29); the separate web
+    `/portfolio` page was deleted and the nav points here. It also hides `.chat-widget-root` from its own `<style>` — the floating widget
     otherwise prints onto page 1.
   - **Diagrams are embedded as HTML in an `<iframe>`, not as PNG.** A PNG of a diagram prints as
     raster pixels and its small labels break up; the HTML prints as vector text. `page.tsx` scales
@@ -476,4 +482,4 @@ The home page (`src/app/page.tsx`) does NOT opt out — it renders inside `SiteS
 ## Design docs
 
 - `docs/design/pixel-pokedex-home.md` — the home page's dedicated dark pixel-art design system (colors, the border-image pixel-frame technique, typography rules). Read this before touching `src/app/page.tsx` or `pokedex-home.module.css`.
-- `docs/known-issues.md` — things discovered to be broken/incomplete that aren't fixed yet; check before building on top of `_posts` or `/studys`.
+- `docs/known-issues.md` — things discovered to be broken/incomplete that aren't fixed yet; check before building on top of anything.

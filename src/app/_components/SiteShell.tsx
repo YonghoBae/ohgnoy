@@ -13,6 +13,7 @@ import {
   FaBriefcase,
   FaComments,
   FaRegUser,
+  FaBell,
 } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import { MdEmail } from "react-icons/md";
@@ -21,6 +22,7 @@ import PixelIconBox from "@/app/_components/ui/pixel/PixelIconBox";
 import { ThemeSwitcher } from "@/app/_components/theme-switcher";
 import EncounterLink from "@/app/_components/EncounterLink";
 import BootScreen from "@/app/_components/BootScreen";
+import { tokenEmail } from "@/lib/user/token";
 import styles from "./site-shell.module.css";
 
 const SIDEBAR_SPRITE_URL = "/pokemon/pikachu.png";
@@ -46,10 +48,15 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/pokemon/builder", label: "빌더" },
     ],
   },
-  { href: "/studys/list", label: "학습 노트", icon: FaBook, matchPrefix: "/studys" },
-  { href: DIGITAL_GARDEN_URL, label: "블로그", icon: FaBlog, external: true },
-  { href: "/portfolio", label: "포트폴리오", icon: FaBriefcase, matchPrefix: "/portfolio" },
+  { href: DIGITAL_GARDEN_URL, label: "학습 노트", icon: FaBook, external: true },
+  { href: "/posts", label: "게시글", icon: FaBlog, matchPrefix: "/posts" },
+  { href: "/portfolio-pdf", label: "포트폴리오", icon: FaBriefcase, matchPrefix: "/portfolio" },
   { href: "/chat/user", label: "채팅", icon: FaComments, matchPrefix: "/chat" },
+];
+
+// Owner-only (the backend answers 4070 to anyone else), so hidden for visitors.
+const OWNER_ITEMS: NavItem[] = [
+  { href: "/market", label: "매물 알림", icon: FaBell, matchPrefix: "/market" },
 ];
 
 export default function SiteShell({ children }: { children: ReactNode }) {
@@ -57,9 +64,15 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   // Only matters at <=640px; CSS keeps the panel always shown on wider screens.
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // Re-read on navigation: login and logout both end in a route change.
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
+    const token = localStorage.getItem("token");
+    setLoggedIn(!!token);
+    setIsOwner(tokenEmail(token)?.toLowerCase() === EMAIL.toLowerCase());
   }, [pathname]);
 
   return (
@@ -113,7 +126,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 if (link && link.pathname === pathname) setMenuOpen(false);
               }}
             >
-              {NAV_ITEMS.map((item) => {
+              {[...NAV_ITEMS, ...(isOwner ? OWNER_ITEMS : [])].map((item) => {
                 const Icon = item.icon;
                 const active = item.matchPrefix ? pathname.startsWith(item.matchPrefix) : false;
                 const inner = (
@@ -200,7 +213,12 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                   <MdEmail size={16} aria-hidden="true" />
                 </PixelIconBox>
               </a>
-              <Link href="/auth/login" aria-label="로그인" className="group">
+              <Link
+                href={loggedIn ? "/me" : "/auth/login"}
+                aria-label={loggedIn ? "마이페이지" : "로그인"}
+                aria-current={pathname === "/me" ? "page" : undefined}
+                className="group"
+              >
                 <PixelIconBox className="group-focus-visible:bg-[var(--px-active)] group-focus-visible:text-[var(--px-text)]">
                   <FaRegUser size={14} aria-hidden="true" />
                 </PixelIconBox>

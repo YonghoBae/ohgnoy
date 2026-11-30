@@ -20,20 +20,20 @@ const sections = [
   },
   {
     title: "학습 노트",
-    description: "개발하며 공부한 내용들",
-    href: "/studys/list",
-    external: false,
-  },
-  {
-    title: "블로그",
-    description: "Obsidian으로 작성하는 디지털가든",
+    description: "Obsidian 디지털가든에서 정리하는 공부 기록",
     href: DIGITAL_GARDEN_URL,
     external: true,
   },
   {
+    title: "게시글",
+    description: "사이트에 올리는 글",
+    href: "/posts",
+    external: false,
+  },
+  {
     title: "포트폴리오",
     description: "만들어온 것들과 기술 스택",
-    href: "/portfolio",
+    href: "/portfolio-pdf",
     external: false,
   },
 ];

@@ -76,7 +76,7 @@ const Chat = () => {
 
       client.onConnect = () => {
         setStatus('open');
-        client.subscribe(`/sub/chat/room${ROOM_ID}`, (frame: IMessage) => {
+        client.subscribe(`/sub/chat/room/${ROOM_ID}`, (frame: IMessage) => {
           const msg: Message = JSON.parse(frame.body);
           setMessages((prev) => [...prev, msg]);
         });

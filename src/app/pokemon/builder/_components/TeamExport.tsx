@@ -3,19 +3,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { TeamMember } from "./TeamBuilder";
 import ModalDialog from "./ModalDialog";
+import { showdownSpecies } from "@/lib/battle/showdownNames";
 
 // 후보가 여러 개인 값(배열, 성격 "Adamant / Jolly")은 첫 번째만. 옛 저장 팀은
 // teratypes가 문자열이라 인덱싱하면 첫 글자가 나온다.
 const first = (v: string | string[] | undefined) =>
   [v ?? []].flat()[0]?.split(" / ")[0];
 
-// 옛 저장 팀에는 species가 없다: "great-tusk" → "Great-Tusk"(Showdown은 id로 맞춘다).
-const titleCase = (slug: string) =>
-  slug.replace(/(^|-)([a-z])/g, (m) => m.toUpperCase());
-
 function toShowdownFormat(member: TeamMember): string {
   const { set } = member;
-  const nameEn = member.species ?? titleCase(member.nameEn);
+  // species: Smogon 이름(세트가 있을 때). 없으면 PokeAPI slug를 Showdown 이름으로.
+  const nameEn = member.species ?? showdownSpecies(member.nameEn);
   if (!set) return `${nameEn}\n\n`;
 
   const lines: string[] = [];
