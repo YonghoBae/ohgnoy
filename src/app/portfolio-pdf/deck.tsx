@@ -411,6 +411,7 @@ function ProjectOverviewPage({
     <Page spread={false}>
       <div
         data-project-overview={project.name}
+        id={`portfolio-project-${project.name}`}
         className="text-[#242422] antialiased"
         style={{
           fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
@@ -477,6 +478,7 @@ function ProjectOverviewRowsPage({ project, paper }: { project: DeckProject; pap
     <Page spread={false}>
       <div
         data-project-overview={project.name}
+        id={`portfolio-project-${project.name}`}
         className="text-[#242422] antialiased"
         style={{
           fontFamily: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Arial, sans-serif',
@@ -1112,7 +1114,7 @@ function ProfilePage() {
  * 상세 페이지 번호(`pageOf`)는 덱을 조립하는 쪽에서 계산해 넘깁니다 — 데이터에 적으면
  * 페이지를 넣거나 뺄 때마다 어긋납니다.
  */
-function TimelinePage({ pageOf, timeline = TIMELINE }: { pageOf: Map<string, number>; timeline?: typeof TIMELINE }) {
+function TimelinePage({ pageOf, timeline = TIMELINE, linkPages = false }: { pageOf: Map<string, number>; timeline?: typeof TIMELINE; linkPages?: boolean }) {
   return (
     <Page>
       <Row label={'Professional\nExperience'} sub="프로젝트 이력">
@@ -1146,7 +1148,9 @@ function TimelinePage({ pageOf, timeline = TIMELINE }: { pageOf: Map<string, num
                     </h3>
                     {page && (
                       <span className="ml-auto shrink-0 text-[16px] tabular-nums text-[#9B9A97]">
-                        p.{page}
+                        {linkPages && entry.project
+                          ? <Link href={`#portfolio-project-${encodeURIComponent(entry.project)}`}>p.{page}</Link>
+                          : <>p.{page}</>}
                       </span>
                     )}
                   </div>
@@ -1235,7 +1239,11 @@ function SkillsPage({
  * "에이전트에 어떤 제약을 걸어 쓰나"입니다. 항목은 전부 본인 저장소의 규칙 파일이
  * 근거이고, 각 블록에 그 출처를 함께 적습니다.
  */
-function AiPracticePage({ paper, blocks = AI_PRACTICE }: { paper: PaperName; blocks?: typeof AI_PRACTICE }) {
+function AiPracticePage({
+  paper,
+  blocks = AI_PRACTICE,
+  description = 'AI에게 개발을 맡기면서, 결과를 그대로 믿지 않기 위해 만들어 둔 장치입니다.',
+}: { paper: PaperName; blocks?: typeof AI_PRACTICE; description?: string }) {
   return (
     // 위에서부터 쌓습니다 — spread로 벌리면 머리글과 본문 사이가 텅 빕니다.
     <Page spread={false}>
@@ -1250,7 +1258,7 @@ function AiPracticePage({ paper, blocks = AI_PRACTICE }: { paper: PaperName; blo
           </span>
         </h2>
         <p className="min-w-0 flex-1 text-[20px] leading-snug text-[#787774]">
-          AI에게 개발을 맡기면서, 결과를 그대로 믿지 않기 위해 만들어 둔 장치입니다.
+          {description}
         </p>
       </div>
       <div className="mt-[3mm] columns-2 gap-x-[12mm] [column-fill:balance]">
@@ -1351,12 +1359,16 @@ export default function PortfolioDeck({
   timeline = TIMELINE,
   skillGroups = SKILL_GROUPS,
   aiPractice = AI_PRACTICE,
+  aiPracticeDescription,
+  linkTimeline = false,
 }: {
   paper?: PaperName;
   projects?: DeckProject[];
   timeline?: typeof TIMELINE;
   skillGroups?: typeof SKILL_GROUPS;
   aiPractice?: typeof AI_PRACTICE;
+  aiPracticeDescription?: string;
+  linkTimeline?: boolean;
 }) {
   const { mm } = PAPER[paper];
 
@@ -1390,7 +1402,7 @@ export default function PortfolioDeck({
         className={`deck ${pretendard.variable} ${deckMono.variable} ${pretendard.className} flex w-full flex-col items-center gap-[8mm] overflow-x-auto bg-[#EDECE8] p-[8mm]`}
       >
         <ProfilePage />
-        <TimelinePage pageOf={pageOf} timeline={timeline} />
+        <TimelinePage pageOf={pageOf} timeline={timeline} linkPages={linkTimeline} />
         {projects.map((project) => {
           // 순서: 개요 → 전체 아키텍처 → 기술 선택 → 담당 역할 → 문제 해결 → 상세.
           // 기술 선택이 담당보다 앞입니다 — 담당 줄이 기술 이름을 달고 있어서,
@@ -1437,7 +1449,7 @@ export default function PortfolioDeck({
             앞에 두면 프로젝트가 7쪽에서야 시작하고, 제일 센 장이 그만큼 밀립니다. */}
         <SkillsPage groups={skillGroups.slice(0, 2)} part={1} />
         <SkillsPage groups={skillGroups.slice(2)} part={2} />
-        <AiPracticePage paper={paper} blocks={aiPractice} />
+        <AiPracticePage paper={paper} blocks={aiPractice} description={aiPracticeDescription} />
         <CredentialsPage />
       </div>
     </>

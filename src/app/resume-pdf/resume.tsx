@@ -92,7 +92,7 @@ function Row({
   );
 }
 
-function PersonalSection() {
+function PersonalSection({ portfolioAttachment = false }: { portfolioAttachment?: boolean }) {
   return (
     <>
       <SectionHead>인적사항</SectionHead>
@@ -148,7 +148,7 @@ function PersonalSection() {
               <Link href={PROFILE.blogUrl}>{PROFILE.blog}</Link>
             </Row>
             <Row label="Portfolio">
-              <Link href={PROFILE.portfolioUrl}>{PROFILE.portfolio}</Link>
+              {portfolioAttachment ? '별도 첨부' : <Link href={PROFILE.portfolioUrl}>{PROFILE.portfolio}</Link>}
             </Row>
           </div>
         </div>
@@ -212,7 +212,7 @@ function AwardsSection() {
   );
 }
 
-function SkillsSection() {
+function SkillsSection({ aiPracticeSummary }: { aiPracticeSummary?: string }) {
   return (
     <>
       <SectionHead>기술사항</SectionHead>
@@ -237,7 +237,7 @@ function SkillsSection() {
         {/* 코딩 에이전트 활용은 절을 따로 두면 이력서에서 제일 군더더기가 됩니다.
             도구와 운용 장치의 이름만 기술사항 한 행으로 흡수하고, 내용은 포트폴리오로. */}
         <Row label="AI 에이전트 운용">
-          {AI_PRACTICE_TOOLS} · {AI_PRACTICE.map((b) => b.title).join(' · ')}
+          {AI_PRACTICE_TOOLS} · {aiPracticeSummary ?? AI_PRACTICE.map((b) => b.title).join(' · ')}
         </Row>
       </div>
     </>
@@ -417,7 +417,17 @@ function CoverLetterPage({ sections }: { sections: typeof COVER_LETTER }) {
   );
 }
 
-export default function Resume() {
+export default function Resume({
+  projects = RESUME_PROJECTS,
+  includeCoverLetter = true,
+  portfolioAttachment = false,
+  aiPracticeSummary,
+}: {
+  projects?: typeof RESUME_PROJECTS;
+  includeCoverLetter?: boolean;
+  portfolioAttachment?: boolean;
+  aiPracticeSummary?: string;
+}) {
   const { mm } = PAPER.resume;
   return (
     <>
@@ -436,25 +446,25 @@ export default function Resume() {
             보는 것이라, 여기서는 무엇을 했고 결과가 무엇이었는지 한 줄씩만 둡니다. */}
         <Page spread={false}>
           <DocLabel title="이력서" part="1 / 2" />
-          <PersonalSection />
+          <PersonalSection portfolioAttachment={portfolioAttachment} />
           <EducationSection />
           <ActivitiesSection />
           <CertificationsSection />
           <AwardsSection />
-          <SkillsSection />
+          <SkillsSection aiPracticeSummary={aiPracticeSummary} />
         </Page>
         <Page spread={false}>
           <DocLabel title="이력서" part="2 / 2" />
-          <ProjectsSection projects={RESUME_PROJECTS} />
+          <ProjectsSection projects={projects} />
         </Page>
-        <Page spread={false}>
+        {includeCoverLetter && <><Page spread={false}>
           <DocLabel title="자기소개서" part="1 / 2" />
           <CoverLetterPage sections={COVER_LETTER.slice(0, 2)} />
         </Page>
         <Page spread={false}>
           <DocLabel title="자기소개서" part="2 / 2" />
           <CoverLetterPage sections={COVER_LETTER.slice(2)} />
-        </Page>
+        </Page></>}
       </div>
     </>
   );
