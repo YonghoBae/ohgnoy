@@ -3,19 +3,17 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { TeamMember } from "./TeamBuilder";
 import ModalDialog from "./ModalDialog";
+import { showdownSpecies } from "@/lib/battle/showdownNames";
 
 // 후보가 여러 개인 값(배열, 성격 "Adamant / Jolly")은 첫 번째만. 옛 저장 팀은
 // teratypes가 문자열이라 인덱싱하면 첫 글자가 나온다.
 const first = (v: string | string[] | undefined) =>
   [v ?? []].flat()[0]?.split(" / ")[0];
 
-// 옛 저장 팀에는 species가 없다: "great-tusk" → "Great-Tusk"(Showdown은 id로 맞춘다).
-const titleCase = (slug: string) =>
-  slug.replace(/(^|-)([a-z])/g, (m) => m.toUpperCase());
-
 function toShowdownFormat(member: TeamMember): string {
   const { set } = member;
-  const nameEn = member.species ?? titleCase(member.nameEn);
+  // species: Smogon 이름(세트가 있을 때). 없으면 PokeAPI slug를 Showdown 이름으로.
+  const nameEn = member.species ?? showdownSpecies(member.nameEn);
   if (!set) return `${nameEn}\n\n`;
 
   const lines: string[] = [];
@@ -94,9 +92,9 @@ export default function TeamExport({
       <div className="flex w-full flex-col gap-4 rounded-none bg-white p-5 shadow-2xl dark:bg-neutral-800">
         <div className="flex items-center justify-between">
           <h3 id={titleId} className="font-bold">Pokémon Showdown 내보내기</h3>
-          <button type="button" onClick={onClose} aria-label="닫기" className="text-neutral-400 hover:text-neutral-700">✕</button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="text-text-muted hover:text-text-base">✕</button>
         </div>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-muted">
           아래 텍스트를 복사해서 PS! 팀 임포트에 붙여넣으세요.
         </p>
         <textarea
@@ -123,7 +121,7 @@ export default function TeamExport({
             닫기
           </button>
         </div>
-        <p aria-live="polite" className="min-h-[1em] text-center text-xs text-neutral-500">
+        <p aria-live="polite" className="min-h-[1em] text-center text-xs text-text-muted">
           {status === "copied" && (
             <>
               <span aria-hidden>✓</span> 복사됨

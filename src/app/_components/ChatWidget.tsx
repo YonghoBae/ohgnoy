@@ -52,6 +52,8 @@ function ChatWidgetPanel() {
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<UserInfo>({ userId: 0, nickname: "", email: "" });
   const [messages, setMessages] = useState<Message[]>([]);
+  // 지난 메시지를 불러오는 중인지·실패했는지(빈 방과 구분해서 보여준다)
+  const [history, setHistory] = useState<"loading" | "ok" | "error">("loading");
   const [message, setMessage] = useState("");
   const [unread, setUnread] = useState(0);
   const [status, setStatus] = useState<"connecting" | "open" | "closed">("connecting");
@@ -77,8 +79,11 @@ function ChatWidgetPanel() {
     let cancelled = false;
 
     chatApi.getHistory(ROOM_ID)
-      .then((messages) => setMessages(messages))
-      .catch(()=>{});
+      .then((messages) => {
+        setMessages(messages);
+        setHistory("ok");
+      })
+      .catch(() => setHistory("error"));
 
     const connect = (userData: UserInfo) => {
       if (cancelled) return;
@@ -90,7 +95,7 @@ function ChatWidgetPanel() {
 
       client.onConnect = () => {
         setStatus("open");
-        client.subscribe(`/sub/chat/room${ROOM_ID}`, (frame: IMessage) => {
+        client.subscribe(`/sub/chat/room/${ROOM_ID}`, (frame: IMessage) => {
           const msg: Message = JSON.parse(frame.body);
           setMessages((prev) => [...prev, msg]);
           if (
@@ -188,8 +193,9 @@ function ChatWidgetPanel() {
 
   if (!mounted) return null;
 
+  // 끊기면 socket.ts가 5초마다 다시 붙는다
   const statusText =
-    status === "connecting" ? "연결 중…" : status === "closed" ? "연결 끊김" : "";
+    status === "connecting" ? "연결 중…" : status === "closed" ? "연결 끊김 · 다시 연결하는 중…" : "";
   const toggleLabel = open
     ? "채팅 닫기"
     : unread > 0
@@ -198,6 +204,39 @@ function ChatWidgetPanel() {
 
   return (
     <>
+      {/* 여는 버튼을 패널보다 앞에 둔다(화면에선 둘 다 fixed라 자리는 같다). 터치 스크린리더가 버튼 다음에 패널을 읽게. */}
+      <button
+        ref={toggleRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={handleEscape}
+        aria-label={toggleLabel}
+        aria-expanded={open}
+        aria-controls={open ? PANEL_ID : undefined}
+        className="chat-widget-root fixed z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-[background-color,transform] duration-200 hover:bg-primary-hover motion-safe:hover:scale-110"
+        style={{
+          bottom: "calc(1rem + env(safe-area-inset-bottom))",
+          right: "calc(1rem + env(safe-area-inset-right))",
+        }}
+      >
+        {open ? (
+          <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+        )}
+        {unread > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 flex h-5 w-5 motion-safe:animate-pulse items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white"
+          >
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
       {open && (
         <div
           id={PANEL_ID}
@@ -222,7 +261,8 @@ function ChatWidgetPanel() {
               type="button"
               onClick={close}
               aria-label="채팅 닫기"
-              className="rounded-full p-1 transition-colors hover:bg-white/20"
+              // 기본 초점 테두리는 글자색이라 파란 머리말 위에서 안 보였다(2.3:1). 흰색으로, 누르는 곳도 넓게.
+              className="rounded-full p-2 transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-primary"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                 <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -234,10 +274,16 @@ function ChatWidgetPanel() {
             role="log"
             aria-live="polite"
             aria-label="채팅 메시지"
-            className="flex-1 space-y-2 overflow-y-auto px-3 py-3"
+            className="flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3"
           >
             {messages.length === 0 && (
-              <p className="py-6 text-center text-xs text-text-muted">아직 메시지가 없습니다.</p>
+              <p className="py-6 text-center text-xs text-text-muted">
+                {history === "loading"
+                  ? "지난 메시지를 불러오는 중…"
+                  : history === "error"
+                    ? "지난 메시지를 불러오지 못했어요. 새 메시지는 계속 받아요."
+                    : "아직 메시지가 없습니다."}
+              </p>
             )}
             {messages.map((msg, i) => {
               const key = `${i}-${msg.sendDate}`;
@@ -315,38 +361,6 @@ function ChatWidgetPanel() {
         </div>
       )}
 
-      <button
-        ref={toggleRef}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        onKeyDown={handleEscape}
-        aria-label={toggleLabel}
-        aria-expanded={open}
-        aria-controls={open ? PANEL_ID : undefined}
-        className="chat-widget-root fixed z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-[background-color,transform] duration-200 hover:bg-primary-hover motion-safe:hover:scale-110"
-        style={{
-          bottom: "calc(1rem + env(safe-area-inset-bottom))",
-          right: "calc(1rem + env(safe-area-inset-right))",
-        }}
-      >
-        {open ? (
-          <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-          </svg>
-        )}
-        {unread > 0 && (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-5 w-5 motion-safe:animate-pulse items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white"
-          >
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
-      </button>
     </>
   );
 }

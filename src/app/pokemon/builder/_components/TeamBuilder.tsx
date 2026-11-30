@@ -7,9 +7,12 @@ import TypeBadge from "@/app/_components/TypeBadge";
 import PokemonPicker from "./PokemonPicker";
 import TypeCoverage from "./TypeCoverage";
 import TeamExport from "./TeamExport";
+import SavedTeams from "./SavedTeams";
+import type { SavedTeam } from "@/lib/api/team";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelSprite from "@/app/_components/ui/pixel/PixelSprite";
+import { DEFAULT_FORMAT, FORMATS } from "@/lib/battle/constants";
 
 export interface TeamMember {
   id: number;
@@ -44,10 +47,21 @@ function isValidTeamData(data: unknown): data is (TeamMember | null)[] {
   });
 }
 
-function EmptySlot({ onClick }: { onClick: () => void }) {
+// 검증된 저장 데이터를 6칸 슬롯으로 (짧은 배열은 빈 칸으로 채운다)
+function toSlots(data: (TeamMember | null)[]): (TeamMember | null)[] {
+  const next = Array(MAX_SLOTS).fill(null) as (TeamMember | null)[];
+  data.forEach((entry, i) => {
+    if (entry) next[i] = { ...entry, set: entry.set ?? null };
+  });
+  return next;
+}
+
+function EmptySlot({ onClick, slot }: { onClick: () => void; slot: number }) {
   return (
     <button
       onClick={onClick}
+      // 여섯 칸이 모두 「포켓몬 추가」라 몇 번째 칸인지 이름에 넣는다
+      aria-label={`${slot}번째 칸에 포켓몬 추가`}
       className="flex h-36 flex-col items-center justify-center gap-2 rounded-none border-2 border-dashed border-text-muted text-text-muted transition-colors hover:border-primary hover:text-primary"
     >
       <span aria-hidden className="text-3xl">+</span>
@@ -70,7 +84,8 @@ function FilledSlot({
       <button
         onClick={onRemove}
         aria-label={`${member.nameKo} 팀에서 제거`}
-        className="absolute right-2 top-2 text-xs text-text-muted hover:text-red-500"
+        // 누르는 곳을 넓힌다(글자 하나 크기라 잘 안 눌렸다)
+        className="absolute right-0 top-0 p-2 text-xs text-text-muted hover:text-red-700 dark:hover:text-red-400"
       >
         ✕
       </button>
@@ -107,10 +122,16 @@ function FilledSlot({
 export default function TeamBuilder({ allNames }: { allNames: string[] }) {
   const [team, setTeam] = useState<(TeamMember | null)[]>(Array(MAX_SLOTS).fill(null));
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
+  // 새로 고르는 포켓몬의 세트 포맷. 이미 넣은 팀원의 세트는 바꾸지 않는다.
+  const [format, setFormat] = useState(DEFAULT_FORMAT);
   const [showExport, setShowExport] = useState(false);
   const [restored, setRestored] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
-  const [undoTeam, setUndoTeam] = useState<(TeamMember | null)[] | null>(null);
+  const [undo, setUndo] = useState<{
+    team: (TeamMember | null)[];
+    format: string;
+    message: string;
+  } | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 마운트 시 저장된 팀 복원 (서버 렌더링은 항상 빈 팀)
@@ -119,13 +140,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (isValidTeamData(parsed)) {
-          const next = Array(MAX_SLOTS).fill(null) as (TeamMember | null)[];
-          parsed.forEach((entry, i) => {
-            if (entry) next[i] = { ...entry, set: entry.set ?? null };
-          });
-          setTeam(next);
-        }
+        if (isValidTeamData(parsed)) setTeam(toSlots(parsed));
       }
     } catch {
       // 손상된 데이터는 무시하고 빈 팀으로 시작
@@ -158,7 +173,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       clearTimeout(undoTimerRef.current);
       undoTimerRef.current = null;
     }
-    setUndoTeam(null);
+    setUndo(null);
     setConfirmingClear(false);
   };
 
@@ -173,13 +188,13 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
     setPickerSlot(null);
   };
 
+  // 한 마리 빼기도 5초 되돌리기를 띄운다(전엔 작은 ✕ 한 번에 바로 사라졌다)
   const handleRemove = (index: number) => {
     invalidatePendingClear();
-    setTeam((prev) => {
-      const next = [...prev];
-      next[index] = null;
-      return next;
-    });
+    const member = team[index];
+    const next = [...team];
+    next[index] = null;
+    replaceTeam(next, format, `${member?.nameKo ?? "포켓몬"}을(를) 팀에서 뺐습니다.`);
   };
 
   const handleSetChange = (index: number, set: BattleSet | null) => {
@@ -192,15 +207,27 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
     });
   };
 
-  const handleClearConfirm = () => {
-    setUndoTeam(team);
-    setTeam(Array(MAX_SLOTS).fill(null));
+  // 팀 전체를 바꾸고(비우기, 저장된 팀 불러오기) 5초간 되돌리기를 띄운다.
+  const replaceTeam = (next: (TeamMember | null)[], nextFormat: string, message: string) => {
+    setUndo({ team, format, message });
+    setTeam(next);
+    setFormat(nextFormat);
     setConfirmingClear(false);
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     undoTimerRef.current = setTimeout(() => {
-      setUndoTeam(null);
+      setUndo(null);
       undoTimerRef.current = null;
     }, 5000);
+  };
+
+  const handleClearConfirm = () =>
+    replaceTeam(Array(MAX_SLOTS).fill(null), format, "팀을 비웠습니다.");
+
+  const handleLoadSaved = (saved: SavedTeam) => {
+    if (!isValidTeamData(saved.members)) return false;
+    const nextFormat = FORMATS.some((f) => f.id === saved.format) ? saved.format : format;
+    replaceTeam(toSlots(saved.members), nextFormat, `'${saved.name}' 팀을 불러왔습니다.`);
+    return true;
   };
 
   const handleUndo = () => {
@@ -208,8 +235,11 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
       clearTimeout(undoTimerRef.current);
       undoTimerRef.current = null;
     }
-    if (undoTeam) setTeam(undoTeam);
-    setUndoTeam(null);
+    if (undo) {
+      setTeam(undo.team);
+      setFormat(undo.format);
+    }
+    setUndo(null);
   };
 
   const handleClearKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -221,6 +251,28 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* 세트 포맷: 공식 규칙 먼저, Smogon 등급은 뒤 그룹 */}
+      <label className="flex flex-col gap-1 text-xs">
+        <span className="font-mono-pixel font-bold text-text-muted">세트 포맷</span>
+        <select
+          value={format}
+          onChange={(e) => setFormat(e.target.value)}
+          className="rounded-none border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-600 dark:bg-neutral-700"
+        >
+          {FORMATS.filter((f) => f.group === "official").map((f) => (
+            <option key={f.id} value={f.id}>{f.label}</option>
+          ))}
+          <optgroup label="Smogon 등급전 (쇼다운)">
+            {FORMATS.filter((f) => f.group === "smogon").map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </optgroup>
+        </select>
+        <span className="text-text-muted">
+          {FORMATS.find((f) => f.id === format)?.desc} · 새로 추가하는 포켓몬에만 적용
+        </span>
+      </label>
+
       {/* 팀 슬롯 */}
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
         {team.map((member, i) =>
@@ -232,7 +284,7 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
               onSetChange={(set) => handleSetChange(i, set)}
             />
           ) : (
-            <EmptySlot key={i} onClick={() => openPicker(i)} />
+            <EmptySlot key={i} slot={i + 1} onClick={() => openPicker(i)} />
           )
         )}
       </div>
@@ -272,11 +324,11 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
         </div>
       )}
 
-      {/* 팀 비움 알림 + 되돌리기 */}
+      {/* 팀 비움·불러오기 알림 + 되돌리기 */}
       <div aria-live="polite">
-        {undoTeam && (
+        {undo && (
           <div className="flex items-center gap-2 font-mono-pixel text-xs text-text-muted">
-            <span>팀을 비웠습니다.</span>
+            <span>{undo.message}</span>
             <PixelButton variant="ghost" onClick={handleUndo}>
               되돌리기
             </PixelButton>
@@ -284,10 +336,14 @@ export default function TeamBuilder({ allNames }: { allNames: string[] }) {
         )}
       </div>
 
+      {/* 계정에 저장한 팀 (로그인 시). localStorage는 계속 작업 중인 초안이다. */}
+      <SavedTeams team={team} format={format} onLoad={handleLoadSaved} />
+
       {/* 피커 모달 */}
       {pickerSlot !== null && (
         <PokemonPicker
           allNames={allNames}
+          format={format}
           onSelect={handleSelect}
           onClose={() => setPickerSlot(null)}
         />

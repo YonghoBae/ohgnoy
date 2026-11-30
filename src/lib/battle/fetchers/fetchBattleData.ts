@@ -29,8 +29,9 @@ import {
 
 // bump when UsageStat's shape or the name lookup changes (v3: slug -> Smogon
 // key, v2 caches hold null for "great-tusk" etc.; v4: koNames.json rebuilt,
-// v3 caches hold null for necrozma-dusk-mane etc.)
-const CACHE_VERSION = "v4";
+// v3 caches hold null for necrozma-dusk-mane etc.; v5: form labels, v4 caches
+// hold "이상해꽃" for venusaur-gmax etc.)
+const CACHE_VERSION = "v5";
 
 const cutoffFor = (format: string) => CUTOFF_BY_FORMAT[format] ?? 1695;
 

@@ -3,6 +3,7 @@ import { fetchAllPokemonNames, fetchPokemonBatch } from "@/lib/pokemon/fetchers/
 import { fetchGenerationIds, fetchGenerationList } from "@/lib/pokemon/fetchers/fetchGeneration";
 import { extractKoNames, fetchSpeciesBatch } from "@/lib/pokemon/fetchers/fetchSpecies";
 import PokemonGrid from "./_components/PokemonGrid";
+import { toListPokemon } from "@/lib/pokemon/transformers/toListPokemon";
 
 export const metadata: Metadata = { title: "포켓몬 도감 | Ohgnoy" };
 
@@ -32,7 +33,7 @@ export default async function PokemonListPage({ searchParams }: Props) {
 
   return (
     <PokemonGrid
-      pokemons={pokemons}
+      pokemons={pokemons.map(toListPokemon)}
       generations={generations}
       currentGen={gen}
       allNames={allNames}

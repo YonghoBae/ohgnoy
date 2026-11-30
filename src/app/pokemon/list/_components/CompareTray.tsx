@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Pokemon } from "pokenode-ts";
+import type { ListPokemon } from "@/lib/pokemon/transformers/toListPokemon";
 import { FaXmark } from "react-icons/fa6";
 
 import useCompare from "@/lib/pokemon/hooks/useCompare";
@@ -23,7 +23,7 @@ export default function CompareTray({
 }) {
   const { compare, toggleCompare } = useCompare();
   const selected = [compare.mon_1, compare.mon_2].filter(
-    (p): p is Pokemon => p !== undefined,
+    (p): p is ListPokemon => p !== undefined,
   );
   const count = selected.length;
   const message =

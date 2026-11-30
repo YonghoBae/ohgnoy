@@ -5,7 +5,8 @@
 /* Nord Design Tokens */
 :root {
   color-scheme: light;
-  --header-h: 56px;
+  /* 예전 상단 헤더 높이. 지금 셸엔 상단 헤더가 없어 0(도감 검색줄이 56px 아래에 붙어 빈틈이 났다) */
+  --header-h: 0px;
   --color-bg:            236 239 244;   /* nord6  #ECEFF4 */
   --color-surface:       229 233 240;   /* nord5  #E5E9F0 */
   --color-surface-2:     216 222 233;   /* nord4  #D8DEE9 */
@@ -49,6 +50,13 @@
   :focus-visible {
     outline: 2px solid rgb(var(--color-text));
     outline-offset: 2px;
+  }
+
+  /* 한국어는 어절 단위로 줄을 바꾼다(「없습\n니다」처럼 낱말 중간에서 끊기던 것). 들어가지 않는 긴 낱말만 쪼갠다.
+     포트폴리오 덱·이력서는 줄바꿈에 맞춰 페이지 넘침을 재 둔 곳이라 건드리지 않는다. */
+  body:not(:has(#portfolio-shell-root)) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 
@@ -104,6 +112,7 @@ body:has(#portfolio-shell-root) .site-shell-grid {
 body:has(#portfolio-shell-root) .site-shell-main {
   max-width: none;
   padding: 0;
+  border-left: none;
 }
 
 body:has(#portfolio-shell-root) .site-shell-pagebg {
@@ -130,6 +139,7 @@ body:has(#auth-shell-root) .site-shell-grid {
 
 body:has(#auth-shell-root) .site-shell-main {
   max-width: none;
+  border-left: none;
 }
 
 body:has(#auth-shell-root) .site-shell-pagebg {
@@ -146,3 +156,18 @@ body:has(#auth-shell-root) .site-shell-grid {
   font-family: inherit;
 }
 
+
+/* 키보드 초점이 오른쪽 아래 채팅 버튼 밑으로 숨지 않게 */
+html {
+  scroll-padding-bottom: 5rem;
+}
+
+/* 탭할 때 300ms 지연(두 번 탭 확대 대기)을 없앤다. 회색 탭 번쩍임은 끈다: 버튼·메뉴마다 눌림 표시(:active)가 따로 있다 */
+a,
+button,
+[role='button'],
+label,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

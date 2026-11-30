@@ -11,7 +11,6 @@ import {
 import { PokemonTypeName } from "@/types/pokemon/domain";
 import { TeamMember } from "./TeamBuilder";
 import TypeBadge from "@/app/_components/TypeBadge";
-import { DEFAULT_FORMAT } from "@/lib/battle/constants";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelSprite, { getPixelSpriteUrl } from "@/app/_components/ui/pixel/PixelSprite";
@@ -19,6 +18,7 @@ import ModalDialog from "./ModalDialog";
 
 interface Props {
   allNames: string[];
+  format: string;
   onSelect: (member: TeamMember) => void;
   onClose: () => void;
 }
@@ -31,7 +31,7 @@ interface SearchResult {
 
 const isKorean = (s: string) => /[가-힣]/.test(s);
 
-export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
+export default function PokemonPicker({ allNames, format, onSelect, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -132,7 +132,7 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
     try {
       // 서버가 정규화한 영어 세트(내보내기용)와 한국어 labels(표시용)를 준다.
       const res = await fetch(
-        `/api/pokemon/battle/sets?name=${encodeURIComponent(name)}&format=${DEFAULT_FORMAT}`
+        `/api/pokemon/battle/sets?name=${encodeURIComponent(name)}&format=${format}`
       );
       if (!res.ok) throw new Error(`sets ${res.status}`);
       data = await res.json() as PokemonSetsData;
@@ -175,7 +175,7 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
       <PixelCard className="flex w-full flex-col gap-4 p-5">
         <div className="flex items-center justify-between">
           <h3 id={titleId} className="font-bold">포켓몬 선택</h3>
-          <button type="button" onClick={onClose} aria-label="닫기" className="text-neutral-400 hover:text-neutral-700">✕</button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="text-text-muted hover:text-text-base">✕</button>
         </div>
 
         {!selectedPokemon ? (
@@ -193,13 +193,13 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
             />
             <div aria-live="polite">
               {koIndexLoading && (
-                <p className="text-center text-xs text-neutral-500">한국어 이름 인덱스 로딩 중…</p>
+                <p className="text-center text-xs text-text-muted">한국어 이름 인덱스 로딩 중…</p>
               )}
               {loading && (
-                <p className="text-center text-xs text-neutral-500">검색 중…</p>
+                <p className="text-center text-xs text-text-muted">검색 중…</p>
               )}
               {!loading && !koIndexLoading && query.trim() && results.length === 0 && (
-                <p className="text-center text-xs text-neutral-500">검색 결과가 없습니다.</p>
+                <p className="text-center text-xs text-text-muted">검색 결과가 없습니다.</p>
               )}
             </div>
             <div className="flex max-h-72 flex-col gap-1 overflow-y-auto">
@@ -208,14 +208,14 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
                   key={r.pokemon.id}
                   type="button"
                   onClick={() => void handleSelectPokemon(r)}
-                  className="flex items-center gap-3 rounded-none px-3 py-2 text-left transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                  className="flex items-center gap-3 rounded-none px-3 py-2 text-left transition-colors hover:bg-[var(--px-active)]"
                 >
                   <div className="relative h-10 w-10 flex-shrink-0">
                     <PixelSprite pokemon={r.pokemon} alt="" fill />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-sm font-bold">{r.nameKo}</span>
-                    <span className="text-xs text-neutral-500">{r.nameEn}</span>
+                    <span className="text-xs text-text-muted">{r.nameEn}</span>
                   </div>
                   <div className="ml-auto flex gap-1">
                     {r.pokemon.types.map(({ type: { name } }) => (
@@ -248,7 +248,7 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
                   setSets([]);
                   setSetsLoading(false);
                 }}
-                className="ml-auto text-xs text-neutral-400 hover:text-neutral-700"
+                className="ml-auto text-xs text-text-muted hover:text-text-base"
               >
                 다시 선택
               </button>
@@ -258,9 +258,9 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
             <div className="flex flex-col gap-2">
               <p className="text-sm font-semibold">세트 선택 (선택 사항)</p>
               {setsLoading ? (
-                <p className="text-xs text-neutral-500">세트 불러오는 중…</p>
+                <p className="text-xs text-text-muted">세트 불러오는 중…</p>
               ) : sets.length === 0 ? (
-                <p className="text-xs text-neutral-500">추천 세트 없음</p>
+                <p className="text-xs text-text-muted">추천 세트 없음</p>
               ) : (
                 <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
                   {sets.map((set) => (
@@ -271,13 +271,13 @@ export default function PokemonPicker({ allNames, onSelect, onClose }: Props) {
                       className="rounded-none border border-neutral-200 px-4 py-2 text-left text-sm transition-colors hover:border-blue-400 hover:bg-blue-50 dark:border-neutral-600 dark:hover:bg-blue-900"
                     >
                       <p className="font-semibold text-blue-600 dark:text-blue-400">{set.name}</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-text-muted">
                         {set.moves
                           .map((m) => labelOf(labels, "moves", [m].flat()[0]))
                           .join(" / ")}
                       </p>
                       {[set.item].flat()[0] && (
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-text-muted">
                           @ {labelOf(labels, "items", [set.item].flat()[0])}
                         </p>
                       )}

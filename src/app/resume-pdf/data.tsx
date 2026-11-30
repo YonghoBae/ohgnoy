@@ -167,23 +167,23 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     name: 'LLM Wiki 및 일정 관리 시스템',
     subtitle: 'AJT',
     period: '2026.07 ~ 2026.08',
-    team: '6인 (SSAFY 2학기 자율 프로젝트)',
-    role: 'AI 파트 담당',
+    team: '6인 (SSAFY 2학기 공통 프로젝트)',
+    role: '백엔드·에이전트 담당, 전체 백엔드 공동 설계',
     repo: 'github.com/YonghoBae/ajt-llm-wiki',
     oneLiner: deckOneLiner('AJT'),
     stack: deckStack('AJT', ['FastAPI', 'deepagents', 'MCP', 'Spring Boot', 'PostgreSQL', 'Jenkins', 'Docker', 'LangSmith']),
     highlights: [
       {
-        label: '판정 기준 불일치 제거',
-        text: '통과 게이트와 검사 결과의 기준을 일치시켜 모델 호출 40회 → 12회',
+        label: '각주 검증과 종료 조건 보완',
+        text: '근거 위치 오류와 표현 차이 경고를 분리. 동일 문서 1회 재실행에서 40턴 → 12턴',
       },
       {
-        label: '근거 검증 자동화',
-        text: '인용 위치를 원문과 대조하는 기계 판정 — 각주 616개 중 613개 일치',
+        label: '백엔드와 에이전트 책임 분리',
+        text: '데이터 변경·권한 검증은 Spring Boot, 문서 처리·에이전트 실행은 FastAPI에서 담당',
       },
       {
         label: '한국어 검색 교정',
-        text: '공백 분리 색인을 2글자 n-gram으로 — 상위 5건 재현율 0.33 → 0.60',
+        text: '합성 문서 100장·질의 40개 SQLite 비교에서 2글자 OR 검색 채택. 상위 5건 재현율 0.33 → 0.60',
       },
     ],
   },
@@ -192,14 +192,14 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     subtitle: '',
     period: '2026.05 ~ 2026.07',
     team: '2인 (SSAFY 1학기 최종 프로젝트)',
-    role: '분석 에이전트·산출물 문서 11종 단독, 백엔드 연동',
+    role: '분석 에이전트·검토 하네스·백엔드 연동',
     repo: 'github.com/finalyongoh/agenttrace',
     oneLiner: deckOneLiner('AgentHub'),
     stack: deckStack('AgentHub', ['Python', 'LangGraph', 'LangChain', 'FastAPI', 'PostgreSQL', 'tree-sitter', 'Java 21', 'Spring Boot', 'Spring Batch', 'JPA']),
     highlights: [
       {
         label: '근거 우선 분석 파이프라인',
-        text: '근거를 파일 경로·행 범위·해시로 구조화 — 8개 영역 확인 0건 → 8건',
+        text: '파일 경로·행 범위·해시로 근거 대조. 저장소 2곳의 확인 영역 0/8 → 5/8·8/8',
       },
       {
         label: '컨텍스트 한도 해소와 병목 분해',
@@ -214,7 +214,7 @@ export const RESUME_PROJECTS: ResumeProject[] = [
   {
     name: 'Leafy – AI 기반 정서 지원 경험 설계 프로젝트',
     subtitle: '',
-    period: '2025.03 ~ 2025.11',
+    period: '2024.09 ~ 2025.12',
     team: '3인',
     role: '팀장 / 백엔드 전반 / AI Agent 파이프라인 / WebSocket / 배포 자동화',
     repo: 'github.com/InnerEcho/API',
@@ -223,19 +223,19 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     highlights: [
       {
         label: 'AI Agent 파이프라인 설계',
-        text: 'AgentRouter 역할 분리(3단계)와 SafetyModerator 검토 단계 분리',
+        text: '응답 생성과 SafetyModerator의 검토를 분리하고 검토 결과의 최종 응답을 반환',
       },
       {
         label: '하이브리드 메모리 구조 설계',
-        text: 'Redis(단기) / Vector DB(장기) 분리로 누적 토큰 O(N²) → O(N)',
+        text: '최근 대화와 과거 유사 대화를 Redis·Upstash Vector로 나눠 조회',
       },
       {
         label: 'WebSocket 연결 안정화',
-        text: 'Room-state Snapshot 동기화·Heartbeat로 단절 시 상태 유실 차단',
+        text: '입장 시 room snapshot 상태 동기화, Heartbeat와 연결 종료 정리 구현',
       },
       {
         label: 'Docker 기반 배포 자동화',
-        text: 'GitHub Actions + Docker CI/CD — 배포 34건 중앙값 1.5분',
+        text: 'GitHub Actions·Docker 배포 파이프라인과 환경 설정 관리 구성',
       },
     ],
   },
@@ -253,17 +253,17 @@ export const RESUME_PROJECTS: ResumeProject[] = [
     highlights: [
       {
         label: 'ReAct 에이전트 파이프라인 설계',
-        text: 'Function Calling + PGVector(RAG) 연동, 승인 후 조치 실행',
+        text: '도구 호출과 PGVector RAG 연동. Playbook의 AUTO 조치만 자동 실행하고 승인 대상은 확인 후 실행',
       },
       {
-        label: '프롬프트 엔지니어링으로 에이전트 행동 교정',
+        label: '같은 조건 평가로 운영 프롬프트 선택',
         // 이 A/B 수치는 원래 상단 「핵심 역량」 요약에 있었는데, 그 절이 아래 프로젝트
         // 경험과 중복이라 없앴습니다. 근거가 나올 자리는 원래 여기입니다.
-        text: '역할·종료 기준 명시로 되묻던 편향 제거, 개선안의 통과율 회귀(66% → 11%)를 A/B 228회로 배포 전 적발',
+        text: '38종 시나리오 판본 비교로 운영 중 v2의 저하 확인. 통과율·호출 비용을 고려해 v1 복원',
       },
       {
         label: 'Docker 빌드 파이프라인 최적화',
-        text: '이미지 728MB → 323MB, 캐시 재빌드 83초 → 1.2초',
+        text: 'Docker 멀티스테이지 빌드와 BuildKit 캐시를 적용한 빌드·배포 구성',
       },
     ],
   },
@@ -294,7 +294,7 @@ export const COVER_LETTER: { title: string; paragraphs: string[] }[] = [
       '관측할 수 없는 대상은 문제가 생겨도 원인을 짐작하게 됩니다.',
       '졸업작품 Leafy에서 백엔드 전반과 필요한 프론트엔드 연결부를 맡았습니다. 단일 모델이 공감과 판단을 동시에 수행하기 어렵다는 문제를 확인해 공감과 조언 역할을 분리하고, 단기 기억은 Redis, 장기 기억은 벡터 검색으로 나눈 구조를 설계·구현했습니다. 만든 서비스를 홈서버에 올려 운영하면서 남은 문제는 기능이 아니라, 문제를 사람이 눈치채야 알 수 있는 구조였습니다.',
       '그래서 관측 흐름을 먼저 만들었습니다. Prometheus로 서버와 컨테이너 지표를 모으다 원격 데스크톱 소프트웨어에서 막혔습니다. 내보내는 지표가 없어서, 로그를 파싱하는 방법은 필요한 상태값이 남지 않아 제외했고 debug 로그를 켜는 방법은 I/O 부담 때문에 접었습니다. 결국 C++ 소스를 읽어 내부에서 성능 데이터를 집계하는 지점을 찾아 외부에서 수집할 수 있는 형태로 노출했습니다.',
-      '수집한 지표는 경보와 AI 분석, Discord 알림으로 연결했습니다. 관제 스택을 올린 뒤에는 지표를 수집하는 컨테이너가 서버 자원을 크게 쓰고 있는 것을 발견해, 수집 주기를 늘리고 쓰지 않는 지표 7종을 끄자 이 컨테이너의 CPU 점유가 41.7%에서 2.6%로 내려갔습니다. 관측 대상을 늘릴 때는 수집 비용을 먼저 확인합니다.',
+      '수집한 지표는 경보와 AI 분석, Discord 알림으로 연결했습니다. 오픈소스를 고칠 때는 이후 업데이트와 충돌하지 않도록 기존 집계 지점에 연결만 하고 수정 범위를 최소로 유지했습니다. 남이 만든 큰 코드에서도 필요한 지점을 찾아 성능을 해치지 않게 고치는 것을 기준으로 삼습니다.',
     ],
   },
   {
