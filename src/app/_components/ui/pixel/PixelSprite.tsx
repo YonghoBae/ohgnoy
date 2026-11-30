@@ -1,12 +1,11 @@
 import Image from "next/image";
-import { Pokemon } from "pokenode-ts";
 import { cn } from "@/lib/utils";
-import { getPixelSpriteUrl } from "@/lib/pokemon/spriteUrl";
+import { getPixelSpriteUrl, type SpriteSource } from "@/lib/pokemon/spriteUrl";
 
 export { getPixelSpriteUrl } from "@/lib/pokemon/spriteUrl";
 
 interface PixelSpriteProps {
-  pokemon?: Pick<Pokemon, "sprites">;
+  pokemon?: SpriteSource;
   spriteUrl?: string;
   alt: string;
   size?: number;

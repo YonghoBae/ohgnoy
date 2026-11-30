@@ -22,9 +22,10 @@ export default function FavoriteButton({
       type="button"
       aria-pressed={on}
       aria-label={`${name} 즐겨찾기`}
-      disabled={busy}
-      onClick={onToggle}
-      className={cn('group -m-1 p-1 disabled:opacity-50', className)}
+      // disabled 대신 aria-disabled: 저장하는 동안 버튼이 비활성화되면 키보드 초점이 body로 빠졌다
+      aria-disabled={busy || undefined}
+      onClick={busy ? undefined : onToggle}
+      className={cn('group -m-1 p-1 aria-disabled:opacity-50', className)}
     >
       <Icon
         aria-hidden

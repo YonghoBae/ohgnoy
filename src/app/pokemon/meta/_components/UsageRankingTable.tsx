@@ -63,7 +63,7 @@ async function RankRow({
           <span className="truncate font-bold sm:shrink-0">{nameKo}</span>
           {/* Below sm the Korean name needs the whole line; the English name
               stays in the accessible text only. */}
-          <span className="hidden min-w-0 truncate text-xs text-neutral-500 sm:block">{nameEn}</span>
+          <span className="hidden min-w-0 truncate text-xs text-text-muted sm:block">{nameEn}</span>
           <span className="sr-only sm:hidden">{nameEn}</span>
         </div>
         <div className="flex flex-wrap items-center gap-1 whitespace-nowrap">
@@ -100,7 +100,7 @@ async function RankRow({
   return (
     <Link
       href={`/pokemon/${id}`}
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-none px-2 py-2 sm:flex-nowrap sm:gap-x-4 sm:px-4 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-none px-2 py-2 sm:flex-nowrap sm:gap-x-4 sm:px-4 transition-colors hover:bg-[var(--px-active)]"
     >
       {content}
     </Link>
@@ -113,7 +113,7 @@ export default async function UsageRankingTable({
   ranking: UsageRankEntry[];
 }) {
   if (!ranking.length) {
-    return <p className="text-center text-sm text-neutral-500">데이터 없음</p>;
+    return <p className="text-center text-sm text-text-muted">데이터 없음</p>;
   }
 
   const maxUsage = ranking[0]?.usagePercent ?? 1;

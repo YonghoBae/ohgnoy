@@ -5,8 +5,9 @@ import Link from "next/link";
 import PixelButton from "@/app/_components/ui/pixel/PixelButton";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 
+// 픽셀 카드 위 파란 글씨가 4.39:1이라 본문색 + 밑줄로
 const linkClass =
-  "font-semibold text-primary underline-offset-4 hover:underline";
+  "font-semibold text-text-base underline underline-offset-4 hover:text-primary";
 
 export default function ErrorPage({
   error,

@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import PixelCard from "@/app/_components/ui/pixel/PixelCard";
 
+export const metadata: Metadata = { title: "페이지를 찾을 수 없음 | Ohgnoy" };
+
+// 픽셀 카드 위 파란 글씨가 4.39:1이라 본문색 + 밑줄로(링크인 것은 밑줄이 알려준다)
 const linkClass =
-  "font-semibold text-primary underline-offset-4 hover:underline";
+  "font-semibold text-text-base underline underline-offset-4 hover:text-primary";
 
 export default function NotFound() {
   return (

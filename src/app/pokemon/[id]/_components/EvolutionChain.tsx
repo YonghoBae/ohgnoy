@@ -23,7 +23,7 @@ async function EvolutionNodeCard({ node }: { node: EvolutionNode }) {
   return (
     <Link
       href={`/pokemon/${node.speciesId}`}
-      className="flex flex-col items-center gap-1 rounded-none p-2 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-600"
+      className="flex flex-col items-center gap-1 rounded-none p-2 transition-colors hover:bg-[var(--px-active)]"
     >
       {spriteUrl && (
         <div className="relative h-20 w-20">

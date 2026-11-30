@@ -92,9 +92,9 @@ export default function TeamExport({
       <div className="flex w-full flex-col gap-4 rounded-none bg-white p-5 shadow-2xl dark:bg-neutral-800">
         <div className="flex items-center justify-between">
           <h3 id={titleId} className="font-bold">Pokémon Showdown 내보내기</h3>
-          <button type="button" onClick={onClose} aria-label="닫기" className="text-neutral-400 hover:text-neutral-700">✕</button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="text-text-muted hover:text-text-base">✕</button>
         </div>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-muted">
           아래 텍스트를 복사해서 PS! 팀 임포트에 붙여넣으세요.
         </p>
         <textarea
@@ -121,7 +121,7 @@ export default function TeamExport({
             닫기
           </button>
         </div>
-        <p aria-live="polite" className="min-h-[1em] text-center text-xs text-neutral-500">
+        <p aria-live="polite" className="min-h-[1em] text-center text-xs text-text-muted">
           {status === "copied" && (
             <>
               <span aria-hidden>✓</span> 복사됨

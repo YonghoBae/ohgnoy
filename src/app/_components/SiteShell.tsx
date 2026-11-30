@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { loginPath } from "@/lib/user/loginNext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useRef, useState } from "react";
@@ -214,7 +215,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 </PixelIconBox>
               </a>
               <Link
-                href={loggedIn ? "/me" : "/auth/login"}
+                href={loggedIn ? "/me" : loginPath(pathname)}
                 aria-label={loggedIn ? "마이페이지" : "로그인"}
                 aria-current={pathname === "/me" ? "page" : undefined}
                 className="group"
@@ -229,7 +230,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
           <div className={styles.sidebarSprite}>
             <div className={styles.spriteFrame}>
-              <Image src={SIDEBAR_SPRITE_URL} alt="피카츄" width={72} height={72} />
+              {/* 장식이라 alt="" (페이지마다 스크린리더가 「피카츄」를 읽었다) */}
+              <Image src={SIDEBAR_SPRITE_URL} alt="" width={72} height={72} />
             </div>
             <span className={styles.spriteCaption}>PARTNER</span>
           </div>

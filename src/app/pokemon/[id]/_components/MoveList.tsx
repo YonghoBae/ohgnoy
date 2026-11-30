@@ -15,7 +15,7 @@ function MoveRow({ move, showLevel }: { move: PokemonMove; showLevel: boolean })
   return (
     <tr className="border-b border-neutral-200 text-sm dark:border-neutral-700">
       {showLevel && (
-        <td className="py-2 text-right font-semibold tabular-nums text-neutral-500">
+        <td className="py-2 text-right font-semibold tabular-nums text-text-muted">
           {move.levelLearnedAt ?? "—"}
         </td>
       )}
@@ -72,13 +72,13 @@ export default function MoveList({
         ))}
       </div>
       {moves.length === 0 ? (
-        <p className="text-center text-sm text-neutral-500">기술 정보 없음</p>
+        <p className="text-center text-sm text-text-muted">기술 정보 없음</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <caption className="sr-only">{captionText}</caption>
             <thead>
-              <tr className="border-b border-neutral-300 text-xs text-neutral-500 dark:border-neutral-600">
+              <tr className="border-b border-neutral-300 text-xs text-text-muted dark:border-neutral-600">
                 {tab === "level-up" && <th className="pb-1 text-right">레벨</th>}
                 <th className="pb-1">기술명</th>
                 <th className="pb-1">타입</th>

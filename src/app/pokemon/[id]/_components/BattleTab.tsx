@@ -123,7 +123,7 @@ function SetCard({ set, labels }: { set: BattleSet; labels: Labels }) {
       </p>
       <div className="flex flex-col gap-2 text-sm">
         <div>
-          <span className="text-xs text-neutral-500">기술</span>
+          <span className="text-xs text-text-muted">기술</span>
           <div className="mt-1 flex flex-wrap gap-1">
             {set.moves.map((m, i) => (
               <span
@@ -137,31 +137,31 @@ function SetCard({ set, labels }: { set: BattleSet; labels: Labels }) {
         </div>
         {itemDisplay && (
           <div className="flex gap-2">
-            <span className="text-xs text-neutral-500">아이템</span>
+            <span className="text-xs text-text-muted">아이템</span>
             <span className="text-xs font-semibold">{itemDisplay}</span>
           </div>
         )}
         {abilityDisplay && (
           <div className="flex gap-2">
-            <span className="text-xs text-neutral-500">특성</span>
+            <span className="text-xs text-text-muted">특성</span>
             <span className="text-xs font-semibold">{abilityDisplay}</span>
           </div>
         )}
         {natureDisplay && (
           <div className="flex gap-2">
-            <span className="text-xs text-neutral-500">성격</span>
+            <span className="text-xs text-text-muted">성격</span>
             <span className="text-xs font-semibold">{natureDisplay}</span>
           </div>
         )}
         {topSpread && (
           <div className="flex gap-2">
-            <span className="text-xs text-neutral-500">능력치 배분</span>
+            <span className="text-xs text-text-muted">능력치 배분</span>
             <span className="text-xs font-semibold">{topSpread}</span>
           </div>
         )}
         {set.teratypes && set.teratypes.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-neutral-500">테라스탈</span>
+            <span className="text-xs text-text-muted">테라스탈</span>
             <div className="flex flex-wrap gap-1">
               {set.teratypes.slice(0, 3).map((t) => (
                 <TeraType key={t} type={t} labels={labels} />
@@ -183,6 +183,9 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
   const [format, setFormat] = useState(data.format);
   const [battleData, setBattleData] = useState<PokemonBattleData>(data);
   const [formatLoading, setFormatLoading] = useState(false);
+  // 포맷을 바꿨는데 불러오지 못했다(「데이터 없음」과 구분해서 다시 시도를 보여준다)
+  const [formatError, setFormatError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const baseId = useId();
   const tabRefs = useRef<Record<BattleInnerTab, HTMLButtonElement | null>>({
     sets: null,
@@ -195,10 +198,13 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
     if (format === data.format) {
       setBattleData(data);
       setFormatLoading(false);
+      // 다른 포맷에서 실패한 뒤 기본 포맷으로 돌아와도 오류 문구가 남아 정상 데이터를 가렸다
+      setFormatError(false);
       return;
     }
     const controller = new AbortController();
     setFormatLoading(true);
+    setFormatError(false);
     // 포켓몬 이름은 data.usage?.nameEn 또는 URL에서 추출
     const encodedName = encodeURIComponent(pokemonName);
     fetch(`/api/pokemon/battle?name=${encodedName}&format=${format}`, {
@@ -216,10 +222,11 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
         // A newer request superseded this one; its own handler owns the state.
         if (controller.signal.aborted) return;
         setBattleData({ ...data, format, usage: null, sets: [] });
+        setFormatError(true);
         setFormatLoading(false);
       });
     return () => controller.abort();
-  }, [format, data, pokemonName]);
+  }, [format, data, pokemonName, retry]);
 
   const tabs: { key: BattleInnerTab; label: string }[] = [
     { key: "sets", label: "추천 세트" },
@@ -275,7 +282,7 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
           <h2 className="font-pixel text-xs">실전 데이터</h2>
           <span role="status" className="text-xs">
             {formatLoading ? (
-              <span className="text-neutral-500">불러오는 중…</span>
+              <span className="text-text-muted">불러오는 중…</span>
             ) : usage ? (
               <span className="rounded-none bg-blue-100 px-3 py-1 font-bold tabular-nums text-blue-700 dark:bg-blue-900 dark:text-blue-300">
                 {formatLabel} {usage.usagePercent.toFixed(1)}%
@@ -291,18 +298,18 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
             )}
           </div>
           {currentFormat && (
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-text-muted">
               {currentFormat.desc}
             </p>
           )}
           <details open={currentFormat?.group === "smogon"}>
-            <summary className="cursor-pointer text-xs font-bold text-neutral-500 dark:text-neutral-400">
+            <summary className="cursor-pointer text-xs font-bold text-text-muted">
               Smogon 등급전 (쇼다운)
             </summary>
             <div className="mt-2 flex flex-wrap gap-3">
               {[...new Set(smogonFormats.map((f) => f.gen))].map((gen) => (
                 <div key={gen} className="flex flex-col gap-1">
-                  <span id={`${baseId}-gen-${gen}`} className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+                  <span id={`${baseId}-gen-${gen}`} className="text-xs font-bold text-text-muted">
                     {gen}세대
                   </span>
                   <div role="group" aria-labelledby={`${baseId}-gen-${gen}`} className="flex flex-wrap gap-1">
@@ -315,8 +322,19 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
         </div>
       </div>
 
-      {!usage && !sets.length ? (
-        <p className="text-sm text-neutral-500">
+      {formatError ? (
+        <p role="status" className="text-sm text-text-muted">
+          이 포맷의 실전 데이터를 불러오지 못했어요.{" "}
+          <button
+            type="button"
+            onClick={() => setRetry((n) => n + 1)}
+            className="font-semibold text-primary underline hover:text-primary-hover"
+          >
+            다시 시도
+          </button>
+        </p>
+      ) : !usage && !sets.length ? (
+        <p className="text-sm text-text-muted">
           실전 데이터가 없습니다. (낮은 티어 또는 미사용 포켓몬)
         </p>
       ) : (
@@ -360,7 +378,7 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
             {sets.length > 0 ? (
               sets.map((set) => <SetCard key={set.name} set={set} labels={labels} />)
             ) : (
-              <p className="text-sm text-neutral-500">추천 세트 정보 없음</p>
+              <p className="text-sm text-text-muted">추천 세트 정보 없음</p>
             )}
           </div>
 
@@ -396,11 +414,11 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
                                 {labelOf(labels, "natures", nature)}
                               </span>
                             )}
-                            <span className="text-neutral-500">
+                            <span className="text-text-muted">
                               {nature && " · "}
                               {evs}
                             </span>
-                            <span className="ml-2 font-semibold tabular-nums text-blue-600">
+                            <span className="ml-2 font-semibold tabular-nums text-blue-700 dark:text-blue-400">
                               {pct.toFixed(1)}%
                             </span>
                           </div>
@@ -410,7 +428,7 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
                 </div>
               </>
             ) : (
-              <p className="text-sm text-neutral-500">{NO_USAGE_MESSAGE}</p>
+              <p className="text-sm text-text-muted">{NO_USAGE_MESSAGE}</p>
             )}
           </div>
 
@@ -428,7 +446,7 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
                 labels={labels}
               />
             ) : (
-              <p className="text-sm text-neutral-500">{NO_USAGE_MESSAGE}</p>
+              <p className="text-sm text-text-muted">{NO_USAGE_MESSAGE}</p>
             )}
           </div>
 
@@ -443,7 +461,7 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
                 <h3 className="mb-1 text-sm font-bold text-neutral-600 dark:text-neutral-300">
                   카운터 포켓몬
                 </h3>
-                <p className="mb-2 text-xs text-neutral-500">
+                <p className="mb-2 text-xs text-text-muted">
                   상대 확률: 맞붙었을 때 이 포켓몬을 쓰러뜨리거나 교체하게 만든 비율
                 </p>
                 {Object.keys(usage.counters).length > 0 ? (
@@ -470,11 +488,11 @@ export default function BattleTab({ data, pokemonName }: { data: PokemonBattleDa
                       ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-neutral-500">카운터 데이터가 없습니다.</p>
+                  <p className="text-sm text-text-muted">카운터 데이터가 없습니다.</p>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-neutral-500">{NO_USAGE_MESSAGE}</p>
+              <p className="text-sm text-text-muted">{NO_USAGE_MESSAGE}</p>
             )}
           </div>
         </>

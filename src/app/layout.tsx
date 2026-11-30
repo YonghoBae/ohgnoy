@@ -4,7 +4,7 @@ import { BLOG_NAME } from '@/lib/constants';
 import type { Metadata } from 'next';
 // Google Fonts에서 Inter 폰트를 불러옴 (글꼴 스타일링에 사용)
 import { Inter } from 'next/font/google';
-import { pressStart2P, spaceMono } from '@/lib/fonts';
+import { pressStart2P, spaceMono, ibmPlexMono } from '@/lib/fonts';
 import cn from 'classnames';
 
 // 전역 스타일을 import (앱 전체에 적용될 CSS 파일)
@@ -12,6 +12,7 @@ import './globals.css';
 import pixelTheme from '@/app/_components/ui/pixel/pixel-theme.module.css';
 import ChatWidget from './_components/ChatWidget';
 import SiteShell from '@/app/_components/SiteShell';
+import { themeScript } from '@/app/_components/theme-script';
 
 // Google의 Inter 폰트를 설정하고, 라틴 문자 집합을 서브셋으로 사용
 const inter = Inter({ subsets: ['latin'] });
@@ -35,6 +36,8 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        {/* 테마를 그리기 전에 정한다(다크 모드 사용자에게 밝은 화면이 비치지 않게) */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* 다양한 크기의 favicon과 애플 터치 아이콘을 설정 */}
         {/* <link
           rel="apple-touch-icon"
@@ -78,6 +81,7 @@ export default function RootLayout({
           inter.className,
           pressStart2P.variable,
           spaceMono.variable,
+          ibmPlexMono.variable,
           'bg-[#ECEFF4] dark:bg-[#2E3440] text-[#2E3440] dark:text-[#ECEFF4]',
           pixelTheme.pixelTheme,
         )}

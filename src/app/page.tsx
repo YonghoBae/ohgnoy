@@ -47,7 +47,8 @@ export default function Home() {
       />
 
       <section className={styles.panel} aria-labelledby="trainer-data-heading">
-        <h2 id="trainer-data-heading" className={styles.panelHeader}>TRAINER DATA</h2>
+        {/* 머리말이 h1(OHGNOY)보다 앞선 h2라 제목 순서가 거꾸로였다. 구역 이름표라 p로 둔다(aria-labelledby는 그대로 된다) */}
+        <p id="trainer-data-heading" className={styles.panelHeader}>TRAINER DATA</p>
         <div className={styles.panelBody}>
           <div className={styles.identityRow}>
             <div className={styles.avatarBox}>

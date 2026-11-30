@@ -5,11 +5,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { postApi, type PostResponse } from '@/lib/api/post';
 import { userInfo } from '@/lib/user/token';
+import { loginPath } from '@/lib/user/loginNext';
 import PostForm from '../../PostForm';
 
 type State =
   | { kind: 'loading' }
-  | { kind: 'error'; message: string }
+  // login: 로그인이 만료됐다(다시 로그인 링크를 같이 보여준다)
+  | { kind: 'error'; message: string; login?: boolean }
   | { kind: 'ok'; post: PostResponse };
 
 const EditPost = () => {
@@ -20,10 +22,11 @@ const EditPost = () => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) {
-      router.push('/auth/login');
+      router.replace(loginPath(`/posts/${postId}/edit`));
       return;
     }
-    const fail = (message: string) => setState({ kind: 'error', message });
+    const fail = (message: string, login?: boolean) =>
+      setState({ kind: 'error', message, login });
     Promise.all([postApi.get(postId), userInfo(token).catch(() => null)])
       .then(([post, me]) => {
         if (!('postId' in post)) {
@@ -34,9 +37,7 @@ const EditPost = () => {
           );
         }
         if (!me) {
-          return fail(
-            '로그인이 만료되었을 수 있습니다. 다시 로그인한 뒤 시도하세요.',
-          );
+          return fail('로그인이 만료되었을 수 있습니다.', true);
         }
         if (me.userId !== post.author.userId) {
           return fail('작성자만 수정할 수 있습니다.');
@@ -63,6 +64,7 @@ const EditPost = () => {
           hasCover: !!post.coverImage,
         }}
         save={(formData, token) => postApi.update(postId, formData, token)}
+        cancelHref={`/posts/${postId}`}
       />
     );
   }
@@ -75,8 +77,19 @@ const EditPost = () => {
       >
         <span aria-hidden="true">←</span> 게시글로 돌아가기
       </Link>
-      <p className="mt-8 text-text-muted" aria-live="polite">
+      <p className="mt-8 text-text-muted" role="status">
         {state.kind === 'loading' ? '불러오는 중…' : state.message}
+        {state.kind === 'error' && state.login && (
+          <>
+            {' '}
+            <Link
+              href={loginPath(`/posts/${postId}/edit`)}
+              className="font-semibold text-primary underline hover:text-primary-hover"
+            >
+              다시 로그인
+            </Link>
+          </>
+        )}
       </p>
     </div>
   );

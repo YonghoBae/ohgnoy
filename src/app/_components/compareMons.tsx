@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import { Pokemon } from "pokenode-ts";
+import type { ListPokemon } from "@/lib/pokemon/transformers/toListPokemon";
 
 interface CompareMons {
-  mon_1?: Pokemon;
-  mon_2?: Pokemon;
+  mon_1?: ListPokemon;
+  mon_2?: ListPokemon;
 }
 
 interface CompareStore {

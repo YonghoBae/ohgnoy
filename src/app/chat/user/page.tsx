@@ -7,7 +7,8 @@ import { Client, IMessage } from '@stomp/stompjs';
 import { Message } from '@/interfaces/message';
 import { UserInfo } from '@/interfaces/user';
 import { userInfo } from '@/lib/user/token';
-import { parseChatDate } from '@/lib/api/chat';
+import { chatApi, parseChatDate } from '@/lib/api/chat';
+import { loginPath } from '@/lib/user/loginNext';
 
 const ROOM_ID = '1';
 
@@ -46,6 +47,8 @@ const Chat = () => {
     'connecting'
   );
   const [error, setError] = useState('');
+  // 지난 메시지(위젯과 같은 방). 이 화면만 불러오지 않아 늘 빈 방처럼 보였다.
+  const [history, setHistory] = useState<'loading' | 'ok' | 'error'>('loading');
 
   useEffect(() => {
     let cancelled = false;
@@ -54,7 +57,8 @@ const Chat = () => {
       const token = localStorage.getItem('token');
       if (!token) {
         setError('로그인이 필요합니다. 로그인 페이지로 이동합니다…');
-        router.push('/auth/login');
+        // replace: 뒤로 가기가 이 화면 → 다시 로그인으로 도는 것을 막는다. 로그인 뒤 이 화면으로 돌아온다.
+        router.replace(loginPath('/chat/user'));
         return;
       }
 
@@ -64,12 +68,22 @@ const Chat = () => {
       } catch {
         if (cancelled) return;
         setError('로그인 정보를 확인하지 못했습니다. 로그인 페이지로 이동합니다…');
-        router.push('/auth/login');
+        router.replace(loginPath('/chat/user'));
         return;
       }
       if (cancelled) return;
       setUser(userData);
       userRef.current = userData;
+
+      chatApi
+        .getHistory(ROOM_ID)
+        .then((past) => {
+          if (cancelled) return;
+          // 연결되며 먼저 들어온 새 메시지를 지우지 않게 앞에 붙인다
+          setMessages((prev) => [...past, ...prev]);
+          setHistory('ok');
+        })
+        .catch(() => !cancelled && setHistory('error'));
 
       const client = createStompClient();
       stompClient.current = client;
@@ -160,11 +174,16 @@ const Chat = () => {
 
   const statusText =
     error ||
-    (status === 'connecting' ? '연결 중…' : status === 'closed' ? '연결 끊김' : '');
+    (status === 'connecting'
+      ? '연결 중…'
+      : status === 'closed'
+        ? '연결 끊김 · 다시 연결하는 중…'
+        : '');
 
   return (
     <div
-      className="flex flex-col h-[calc(100dvh-8rem)] min-h-80 px-6 py-6 lg:px-8"
+      // 휴대폰에선 셸 여백에 px-6이 겹쳐 대화 폭이 좁았다
+      className="flex flex-col h-[calc(100dvh-8rem)] min-h-80 px-0 py-6 sm:px-6 lg:px-8"
     >
       <h1 className="sr-only">실시간 채팅</h1>
       <p role="status" className="text-center text-text-muted text-xs min-h-4">
@@ -178,7 +197,11 @@ const Chat = () => {
       >
         {messages.length === 0 && (
           <p className="text-center text-text-muted text-sm py-6">
-            아직 메시지가 없습니다.
+            {history === 'loading'
+              ? '지난 메시지를 불러오는 중…'
+              : history === 'error'
+                ? '지난 메시지를 불러오지 못했어요. 새 메시지는 계속 받아요.'
+                : '아직 메시지가 없습니다.'}
           </p>
         )}
         {messages.map((msg, index) => {
@@ -240,7 +263,7 @@ const Chat = () => {
 
       <form
         onSubmit={sendMessage}
-        className="w-full pl-3 pr-1 py-1 rounded-3xl border border-border bg-surface has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-text-base items-center gap-2 flex flex-wrap justify-between mt-4 pb-4"
+        className="w-full pl-3 pr-1 py-1 rounded-3xl border border-border bg-surface has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-text-base items-center gap-2 flex flex-wrap justify-between my-4"
       >
         <div className="flex items-center gap-2 flex-grow">
           <input
