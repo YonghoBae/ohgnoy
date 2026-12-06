@@ -10,7 +10,7 @@
 body{background:white;overflow:hidden}
 </style></head><body>
 <main class="slide" id="ajt-architecture" data-page-width="1280" data-page-height="720">
-<header class="heading"><div class="title"><h1>AJT</h1><span>시스템 아키텍처</span></div><p class="subtitle">Spring Boot 백엔드와 에이전트 서버의 역할 및 연결</p></header>
+<header class="heading"><div class="title"><h1>AJT</h1><span>시스템 아키텍처</span></div><p class="subtitle">Spring Boot의 권한 확인과 FastAPI의 문서 처리</p></header>
 <div class="diagram">
 <svg class="connections" viewBox="0 0 1172 500" aria-label="사용자와 웹, 백엔드와 에이전트, 저장소와 외부 서비스 간 연결">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" style="fill:#9e9b92;stroke:none"/></marker></defs>
@@ -26,17 +26,17 @@ body{background:white;overflow:hidden}
 <section class="group backend"><h2>Spring Boot API</h2><p class="ownership">백엔드 공동 설계·개발</p><div class="blocks">
 <section class="component"><h3>인증·권한</h3><p>부서·개인 권한 적용</p></section>
 <section class="component"><h3>문서·위키·일정 API</h3><p>업로드 · 조회 · 반영</p></section>
-<section class="component"><h3>작업 관리·AI 연동</h3><p>AI 요청 · 상태·결과 관리</p></section>
+<section class="component"><h3>작업 관리·AI 연동</h3><p>AI 작업 요청과 결과 관리</p></section>
 </div></section>
 <section class="group agent"><h2>FastAPI 에이전트 서버</h2><p class="ownership">에이전트 담당 · deepagents · MCP</p><div class="modules">
 <section class="module"><h3>문서 파싱·OCR</h3><p>문서 텍스트 추출</p></section>
 <section class="module"><h3>위키 편집</h3><p>조회·생성·수정·병합</p></section>
-<section class="module"><h3>일정 추출</h3><p>문서에서 초안 추출</p></section>
-<section class="module"><h3>질의응답</h3><p>위키·일정 도구 조회</p></section>
-</div><section class="component"><h3>deepagents 하네스·도구</h3><p>에이전트 실행 · 작업별 실행 환경</p></section><section class="component"><h3>검증·실행 제한</h3><p>출처 대조 · 권한 확인 · 반복 호출 차단</p></section></section>
+<section class="module"><h3>일정 추출</h3><p>일정 초안 작성</p></section>
+<section class="module"><h3>질의응답</h3><p>위키와 일정 검색</p></section>
+</div><section class="component"><h3>deepagents 하네스</h3><p>에이전트 실행과 도구 연결</p></section><section class="component"><h3>검증·실행 제한</h3><p>출처 대조 · 권한 확인 · 반복 호출 차단</p></section></section>
 <h2 class="external-title">외부 서비스</h2>
-<section class="node external llm"><h3>Anthropic LLM</h3><p>추론·분류·답변</p></section><section class="node external ocr"><h3>Gemini Vision OCR</h3><p>스캔 문서 인식</p></section><section class="node external trace"><h3>LangSmith</h3><p>실행 추적·모델 호출 관측</p></section>
-<section class="node storage mysql"><h3>PostgreSQL</h3><p>pg_bigm</p></section><section class="node storage files"><h3>파일 저장소</h3><p>원본·파싱본·첨부</p></section>
+<section class="node external llm"><h3>Anthropic LLM</h3><p>추론·분류·답변</p></section><section class="node external ocr"><h3>Gemini Vision OCR</h3><p>스캔 문서 인식</p></section><section class="node external trace"><h3>LangSmith</h3><p>모델 호출과 실행 기록</p></section>
+<section class="node storage mysql"><h3>관계형 DB</h3><p>위키 · 문서 · 일정</p></section><section class="node storage files"><h3>파일 저장소</h3><p>원본·추출본·첨부</p></section>
 </div></main>
 <script>function fit(){const k=Math.min(1,document.documentElement.clientWidth/1280);document.querySelector('.slide').style.transform=`scale(${k})`;document.body.style.height=720*k+'px'}fit();addEventListener('resize',fit);</script>
 </body></html>

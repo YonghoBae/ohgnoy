@@ -47,10 +47,10 @@ export const TIMELINE: {
 }[] = [
   {
     project: 'AJT',
-    title: 'AJT: 사내 LLM Wiki 및 일정 관리',
+    title: 'AJT · 사내 문서와 일정을 관리하는 위키',
     period: '2026.07 ~ 08',
     meta: 'SSAFY 팀 프로젝트 · 6인 · 백엔드·에이전트 담당',
-    note: '흩어진 사내 문서를 위키로 재구성하고, 권한 범위 안에서 챗봇으로 답하는 사내 지식 시스템',
+    note: '사내 문서를 위키로 정리하고, 직원이 열람할 수 있는 위키와 일정을 찾아 답하는 챗봇을 개발',
   },
   {
     project: 'AI 기반 홈서버 장애 관제',
@@ -136,6 +136,7 @@ export type DeckProject = {
     service: string[];
     period: string;
     team: string;
+    teamLabel?: string;
     contributions: string[];
     features: string[];
   };
@@ -193,6 +194,13 @@ export type DeckProject = {
     /** 이 건의 근거 문서. `purposeSource`와 같은 이유로 화면에는 인쇄하지 않습니다. */
     source?: string;
   }[];
+  evaluation?: {
+    title: string;
+    protocol: string;
+    methods: { name: string; description: string; precision: number; recall: number; f1: number }[];
+    notes: string[];
+    source: string;
+  };
   stack: string[];
   /** 이미지 하나가 페이지 하나. 텍스트 페이지 뒤에 순서대로 붙습니다. */
   imagePages?: DeckImage[];
@@ -212,21 +220,21 @@ export const PROJECTS: DeckProject[] = [
     oneLiner:
       '사내에 흩어진 공지·규정·인수인계 문서를 LLM Wiki로 재구성하고, 권한 범위 안에서 챗봇으로 묻고 답하는 사내 지식 시스템',
     overview: {
-      subtitle: '사내 문서와 일정을 관리하는 지식 시스템',
+      subtitle: 'AI 기반 사내 위키와 일정 관리',
       service: [
-        '문서를 업로드하면 에이전트가 위키를 생성·수정하고,',
-        '사용자는 권한에 맞는 위키·일정을 조회하거나 챗봇에 질문하는 서비스',
+        '직원이 여러 문서에 흩어진 업무 지식과 일정을 찾아볼 수 있도록 사내 문서를 주제별 위키로 정리하는 서비스입니다.',
       ],
       period: '2026.07~08',
       team: '6인 팀',
       contributions: [
-        '전체 백엔드 공동 설계와 기능 개발',
-        'deepagents 기반 에이전트 실행 환경·도구 구성 및 사내 부서 권한 모델 적용',
+        '백엔드 공동 설계 및 문서 텍스트 추출 기능 개발',
+        '위키 편집 에이전트 구현(deepagents)',
+        '챗봇 질의응답 개발(부서별 열람 권한 적용)',
       ],
       features: [
-        '원본문서 기반 위키 생성·수정 및 문서·위키 간 관계 관리',
-        '권한 범위 내 위키·일정 조회와 출처를 제공하는 질의응답',
-        '일정 문서에서 초안 추출 및 관리자 승인 후 공개',
+        '문서를 올리면 기존 위키를 갱신하거나 새 위키를 작성하고 원문을 연결',
+        '직원이 질문하면 열람 가능한 위키와 일정에서 답을 찾아 출처와 함께 표시',
+        '일정 문서에서 제목과 일시를 읽어 초안을 만들고, 관리자가 승인하면 공개',
       ],
     },
     features: [
@@ -277,44 +285,44 @@ export const PROJECTS: DeckProject[] = [
     techChoices: [
       {
         name: 'LLM Wiki',
-        condition: '여러 문서에 흩어진 같은 주제와 변경 내용을 함께 관리할 필요',
-        why: 'LLM이 원본문서를 주제별 위키로 재구성하고, 위키·원문 관계를 그래프 형태로 관리하며 기존 지식을 갱신',
+        condition: '같은 주제의 정보가 여러 문서에 흩어져 변경 내용을 추적하기 어려움',
+        why: 'LLM이 문서를 주제별 위키로 정리하고 기존 위키를 갱신. 위키와 원본 문서의 관계는 그래프로 관리',
       },
       {
         name: '도구 기반 에이전트\ndeepagents 하네스',
-        condition: '문서·위키 상태에 따라 필요한 작업과 순서가 달라짐',
-        why: '조회·편집·검증 도구를 에이전트가 조합하도록 구성하고, deepagents 실행 기반을 사내 권한·업무 도구에 맞춤',
+        condition: '문서 내용과 기존 위키에 따라 필요한 작업 순서가 달라짐',
+        why: 'deepagents 하네스에 사내 권한 규칙과 도구를 연결해 에이전트가 필요에 따라 위키를 조회하고 편집한 뒤 각주를 검사',
       },
       {
         name: 'Spring Boot에\n데이터 처리 통합',
-        condition: '여러 데이터의 일관된 변경과 부서별 권한 검증이 필요',
-        why: '데이터 변경·트랜잭션·권한 처리는 Spring Boot에 모으고, AI 서버는 문서 처리와 에이전트 실행을 담당',
+        condition: '위키를 수정할 때 데이터의 일관성과 부서별 권한을 함께 확인해야 함',
+        why: 'Spring Boot에서 권한을 확인하고 트랜잭션 안에서 데이터를 변경. AI 서버는 문서 처리와 에이전트 실행을 담당',
       },
       {
         name: 'PostgreSQL\npg_bigm',
-        condition: '조사가 붙은 한국어 표현도 찾을 수 있는 본문 검색이 필요',
+        condition: '위키 본문에서 조사가 붙은 단어도 찾아야 함',
         why: 'pg_bigm의 2글자 단위 색인을 사용하고, 위키 본문에서 재생성 가능한 파생 색인으로 관리',
       },
     ],
     problems: [
       {
-        title: '근거 위치와 인용문 일치를 분리한 위키 각주 검증',
+        title: '인용문의 따옴표만 달라도 각주를 다시 고치던 문제',
         layout: 'rows',
         problem: [
-          '같은 문서의 위키 변환이 4회 연속 실패하고, 각주 수정이 반복돼 실행 턴 상한에서 중단',
+          '같은 문서로 위키 작성을 네 번 시도했지만 에이전트가 각주를 계속 고치다 40턴 제한에 도달해 중단',
         ],
         cause: [
-          '근거 문서·위치를 확인해야 하는데, 따옴표·강조 표기 차이도 실패로 처리',
-          '경고만 남은 상태에서도 에이전트가 수정을 반복',
+          '검사 도구가 출처 위치가 없는 각주와 따옴표나 강조 표기만 다른 인용문을 모두 오류로 처리',
+          '에이전트가 경고만 남았을 때도 각주를 다시 수정',
         ],
         solution: [
-          '따옴표·강조 표기를 정규화하고, 기존 불일치 5건을 먼저 재검증',
-          '근거 위치가 없으면 오류, 인용문 표현 차이는 경고로 판정 기준을 분리',
-          '검사 도구의 응답에 ‘오류가 없으면 작업 완료’라는 종료 조건을 명시',
+          '따옴표와 강조 표기를 정규화한 뒤, 이전에 불일치로 판정한 5건을 다시 검사',
+          '출처 위치가 없으면 오류로, 출처는 있지만 인용문 표현이 다르면 경고로 분류',
+          '검사 도구가 오류 없이 경고만 반환하면 작업을 마치도록 안내',
         ],
         result: [
-          '동일 문서 1회 재실행에서 변환 완료 · 40→12턴, 3분 54초',
-          '정규화 후 원문 일치 43/50건 · 나머지 7건은 원문 여러 문장의 조합',
+          '같은 문서로 한 번 다시 실행한 결과, **12턴 만에 위키 작성 완료**. 소요 시간은 3분 54초',
+          '표기를 정규화한 뒤 인용문 50건 중 43건이 원문과 일치. 나머지 7건은 원문의 여러 문장을 조합한 인용',
         ],
         source:
           'ai/docs/findings/2026-08-02-wiki-e2e-stability-test.md §2-3 · 2026-08-03-live-stack-verification.md §1',
@@ -359,7 +367,7 @@ export const PROJECTS: DeckProject[] = [
           src: '/portfolio/diagrams/ajt-verification-path.html',
           fullPage: true,
         },
-        caption: '챗봇 출처·권한 검증',
+        caption: '챗봇 답변의 출처와 열람 권한',
       },
     ],
   },
@@ -818,8 +826,8 @@ export const PROJECTS: DeckProject[] = [
  */
 export const SKILL_LEVELS: Record<number, { short: string; text: string }> = {
   5: { short: '설계 주도', text: '설계와 트러블슈팅을 주도해봄' },
-  4: { short: '구현·문제 해결', text: '직접 구현하고 문제 원인까지 찾아 고쳐봄' },
-  3: { short: '프로젝트 적용', text: '프로젝트에 적용해봄' },
+  4: { short: '구현·문제 해결', text: '직접 구현하고 문제의 원인을 찾아 수정' },
+  3: { short: '프로젝트 적용', text: '프로젝트에서 사용' },
 };
 
 /** note = 노션 Skiis DB의 Details를 한 줄로 압축한 근거. */
@@ -1012,21 +1020,21 @@ export const EDUCATION = {
   note: '2026.02 졸업',
   extra: [
     {
-      title: 'SSAFY (삼성 청년 SW 아카데미) — Java 트랙',
-      detail: '1학기 수료 (2026.01.07 ~ 06.26) · 2학기 진행 중',
+      title: '삼성청년SW·AI아카데미(SSAFY) Java 트랙',
+      detail: '1학기 이수(2026.01.07 ~ 06.26), 2학기 진행 중',
     },
     {
       // 근로계약이 아니라 교육부 고시 기반 현장실습이라 경력이 아니라 이 자리에 둡니다
       // (협약서 제2조 9항: 별도의 근로계약서를 체결하지 않는다).
       // 「QA」·「요구분석 담당」으로 쓰지 않습니다 — 실제로 한 것은 사용자 관점의 결함 목록화입니다.
-      title: '㈜케이아이에스 자율 현장실습학기제 (충북대)',
-      detail:
-        '2024.06.24 ~ 07.19 · 4주 80시간 · 프로토타입의 결함·미비점을 요구사항 정의서 형식으로 정리, 교육용 콘텐츠 제작과 문서화',
+      title: '㈜케이아이에스 현장실습 · 2024.06~07',
+      detail: '교육용 퀴즈 맵을 제작하고, 제작 도구에서 발견한 결함을 요구사항 정의서로 정리',
+      link: { label: '점프맵 체험 영상(월용)', href: 'https://www.youtube.com/watch?v=58VlSx5oN4A&t=1s' },
     },
     {
       title: '충북대 SW중심대학사업단 SW개발자과정 몰입교육 수료',
       detail:
-        'Full Stack AI 과정 (2024.07.22 ~ 08.26) · 5주간 1일 8시간 대면 · Node·Express·Next.js·LangChain·RAG',
+        'Full Stack AI 과정(2024.07.22 ~ 08.26). 5주간 하루 8시간 대면 수업으로 Node.js, Express, Next.js, LangChain, RAG 실습',
     },
   ],
 };
@@ -1034,4 +1042,9 @@ export const EDUCATION = {
 export const CERTIFICATIONS = [
   { name: '정보처리기사', issuer: '한국산업인력공단', date: '2025.09' },
   { name: 'SQLD', issuer: '한국데이터산업진흥원', date: '2025.06' },
+];
+
+export const PORTFOLIO_CREDENTIALS = [
+  ...CERTIFICATIONS,
+  { name: '교과기반 프로젝트 영어 발표회 장려상', issuer: '충북대학교 SW중심대학사업단', date: '2024.12' },
 ];

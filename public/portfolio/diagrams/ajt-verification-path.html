@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AJT 챗봇 출처·권한 검증</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AJT 챗봇 답변의 출처와 열람 권한</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eeedeb;color:#242422;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Arial,sans-serif;-webkit-font-smoothing:antialiased}h1,h2,h3,p{margin:0}.review,.comparison,.note{max-width:1280px;margin:30px auto}.review h1{font-size:25px;letter-spacing:-.6px}.review p,.comparison p{margin-top:9px;font-size:16px;line-height:1.65;color:#686762}.viewport{position:relative;max-width:1280px;margin:auto;overflow:hidden;box-shadow:0 4px 22px #26241f0b}.slide{position:absolute;inset:0;width:1280px;height:720px;padding:46px 54px;background:white;letter-spacing:-.5px;transform-origin:top left}.heading{padding-bottom:22px;border-bottom:1px solid #77756e}.title{display:flex;align-items:center;gap:20px}.title h1{font-size:43px;line-height:1.15;letter-spacing:-1.4px}.title span{font-size:19px;color:#7d7b75}.subtitle{margin-top:11px;font-size:23px;line-height:1.5;font-weight:500;color:#5b5a54}
 .diagram{position:relative;margin-top:26px;width:1172px;height:322px}.connections{position:absolute;inset:0;width:1172px;height:322px;pointer-events:none;z-index:1}.connections path{fill:none;stroke:#aaa69b;stroke-width:1.8}.column-title{position:absolute;top:0;font-size:21px;line-height:1.45;font-weight:600;color:#77756e}.input-title{left:0}.api-title{left:330px}.spring-title{left:770px}.node{position:absolute;z-index:2;word-break:keep-all;border:1px solid #d4d1c9;border-radius:5px;background:#faf9f7}.input{left:0;width:280px;height:116px;padding:18px 20px;background:white}.input h3{font-size:23px;line-height:1.4;font-weight:600}.input p{margin-top:8px;font-size:20px;line-height:1.45;color:#68665e}.ledger{top:46px}.claim{top:180px}.process{top:46px;height:250px;padding:27px 25px}.process h3{font-size:25px;line-height:1.45;font-weight:600}.process p{margin-top:19px;font-size:22px;line-height:1.55;color:#4d4b44}.api{left:330px;width:390px}.spring{left:770px;width:402px}.spring h3{color:#236647}.spring{border-color:#b8cec1;background:#f6f9f6}
@@ -8,19 +8,19 @@
 body{background:white;overflow:hidden}
 </style></head><body>
 <main class="slide" id="ajt-verification" data-page-width="1280" data-page-height="720">
-<header class="heading"><div class="title"><h1>AJT</h1><span>챗봇 출처·권한 검증</span></div><p class="subtitle">모델이 제시한 출처를 조회 기록과 열람 권한으로 검증</p></header>
+<header class="heading"><div class="title"><h1>AJT</h1><span>챗봇 답변의 출처와 열람 권한</span></div></header>
 <div class="diagram">
 <svg class="connections" viewBox="0 0 1172 322" aria-label="실제 조회 기록과 모델 출처를 FastAPI에서 대조한 뒤 Spring에서 권한을 재검증">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" style="fill:#aaa69b;stroke:none"/></marker></defs>
 <path d="M280 104 H305 V171 H330" marker-end="url(#arrow)"/><path d="M280 238 H305 V171"/><path d="M720 171 H770" marker-end="url(#arrow)"/>
 </svg>
-<h2 class="column-title input-title">검증 입력</h2><h2 class="column-title api-title">FastAPI · 출처 대조</h2><h2 class="column-title spring-title">Spring Boot · 권한 재검증</h2>
-<section class="node input ledger"><h3>실제 조회 기록</h3><p>읽은 위키·일정의 ID</p></section>
-<section class="node input claim"><h3>모델이 적은 출처</h3><p>제시한 위키·일정 ID</p></section>
-<section class="node process api"><h3>실제 읽은 출처만 채택</h3><p>모델이 제시한 ID를<br>조회 기록과 대조하고,<br>기록에 없는 ID는 제외</p></section>
-<section class="node process spring"><h3>허용된 출처만 저장·반환</h3><p>위키 공개 범위·일정 열람 권한을<br>다시 확인하고,<br>권한 밖 출처는 목록에서 제외</p></section>
+<h2 class="column-title input-title">대조할 자료</h2><h2 class="column-title api-title">FastAPI · 출처 대조</h2><h2 class="column-title spring-title">Spring Boot · 권한 재검증</h2>
+<section class="node input ledger"><h3>실제 조회 기록</h3><p>조회한 위키와 일정의 ID</p></section>
+<section class="node input claim"><h3>모델이 적은 출처</h3><p>답변에 인용한 위키와 일정의 ID</p></section>
+<section class="node process api"><h3>조회한 자료만 출처로 인정</h3><p>모델이 제시한 ID를<br>조회 기록과 대조하고,<br>기록에 없는 ID는 제외</p></section>
+<section class="node process spring"><h3>열람 가능한 출처만 반환</h3><p>위키 공개 범위와 일정 열람 권한을<br>다시 확인해, 허용된 출처만<br>저장하고 답변에 표시</p></section>
 </div>
-<section class="outcomes"><h2>응답 처리</h2><dl><div class="response-row"><dt>정상 응답</dt><dd>조회했지만 근거를 찾지 못한 경우도 정상 응답으로 처리</dd></div><div class="response-row"><dt>실패 처리</dt><dd>조회 도구 미호출·빈 답변 등 실행 오류를 실패 상태로 기록</dd></div></dl></section>
+<section class="outcomes"><h2>응답 처리</h2><dl><div class="response-row"><dt>정상 응답</dt><dd>조회 도구가 답변의 근거를 찾지 못한 경우에도 정상 응답으로 처리</dd></div><div class="response-row"><dt>실패 처리</dt><dd>모델이 조회 도구를 호출하지 않았거나 빈 답변을 내면 실행 실패로 기록</dd></div></dl></section>
 </main>
 <script>function fit(){const k=Math.min(1,document.documentElement.clientWidth/1280);document.querySelector('.slide').style.transform=`scale(${k})`;document.body.style.height=720*k+'px'}fit();addEventListener('resize',fit);</script>
 </body></html>
