@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import PortfolioDeck from './deck';
+import { selectedDeck } from './selected-data';
 import { PROFILE } from './data';
 
 /**
@@ -10,22 +11,22 @@ import { PROFILE } from './data';
  */
 export const metadata: Metadata = {
   title: `${PROFILE.name} 포트폴리오 · ${PROFILE.roleKo}`,
-  description: PROFILE.summary,
+  description: selectedDeck.summary,
   openGraph: {
     title: `${PROFILE.name} · ${PROFILE.roleKo}`,
-    description: PROFILE.summary,
+    description: selectedDeck.summary,
     type: 'profile',
     images: [{ url: '/portfolio/og-cover.png', width: 1280, height: 720 }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${PROFILE.name} · ${PROFILE.roleKo}`,
-    description: PROFILE.summary,
+    description: selectedDeck.summary,
     images: ['/portfolio/og-cover.png'],
   },
 };
 
 /** 기본 규격 — PowerPoint 16:9. 화면으로 읽는 것이 이 덱의 용도입니다. */
 export default function PortfolioPdfPage() {
-  return <PortfolioDeck paper="ppt" />;
+  return <PortfolioDeck {...selectedDeck} paper="ppt" />;
 }
